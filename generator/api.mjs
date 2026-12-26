@@ -16,7 +16,7 @@ export function apiGuide(id,table) {
   const lines = read(library+"/"+path).split("\n");
   const api = lines.filter(line=>/^    (?:public |method )/.test(line))
     .map(line=>line.trim().split(" {")[0].replace(/;$/,""));
-  const start = lines.findIndex(line=>line.includes("method "+method+"("));
+  const start = lines.findIndex(line=>line.includes("method "+method+"(") || line.includes("method "+method+"<"));
   assert(start>=0 && api.length,id);
   const name = fixture === "portableBlocks" ? "portableBlocks.test.moi" : "Main.moi";
   const consumer = "fixtures/projects/"+fixture+"/"+name;
