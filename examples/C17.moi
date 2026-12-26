@@ -1,0 +1,14 @@
+package sample
+
+import moilang.library.io.Console
+
+func main(): int {
+    var total = 0
+    var i = 1
+    while i <= 5 {
+        total = total + i
+        i = i + 1
+    }
+    Console.printline("${total}")
+    return 0
+}

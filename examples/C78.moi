@@ -1,0 +1,15 @@
+package lesson
+
+public func position(value: int, limit: int): int {
+    if limit <= 0 { return -1 }
+    if value < 0 { return 0 }
+    if value > limit { return 100 }
+    return value * 100 / limit
+}
+
+func main(): int {
+    if position(3, 4) != 75 { return 1 }
+    if position(8, 4) != 100 { return 2 }
+    if position(1, 0) != -1 { return 3 }
+    return 0
+}

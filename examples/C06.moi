@@ -1,0 +1,9 @@
+package sample
+
+import moilang.library.io.Console
+
+func main(): int {
+    let message = "Olá, Moi!"
+    Console.printline(message)
+    return 0
+}

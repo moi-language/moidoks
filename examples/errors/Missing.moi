@@ -1,0 +1,9 @@
+package contracts
+
+interface Architecture {
+    method code(): int
+}
+
+class Example : Architecture {}
+
+func main(): int { return 0 }

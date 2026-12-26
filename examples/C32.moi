@@ -1,0 +1,14 @@
+package demo
+
+func choose<T>(useFirst: bool, a: T, b: T): T {
+    if useFirst { return a }
+    return b
+}
+
+func main(): int {
+    let count = choose<int>(true, 4, 7)
+    let label = choose<string>(false, "A", "B")
+    if count != 4 { return 1 }
+    if label != "B" { return 2 }
+    return 0
+}

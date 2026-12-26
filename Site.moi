@@ -9,8 +9,12 @@ func read(path: string): string {
 
 func page(path: string, title: string, base: string): bool {
     let article = read("pages/" + path + ".html")
-    let layout = read("layout.html")
+    var layout = read("layout.html")
+    if path == "inicio" { layout = "<script src=\"entry.js\"></script>" + layout }
     if article == "" || layout == "" { return false }
+    if path == "pacotes" || path == "roadmap" {
+        layout = "<script src=\"entry.js\" data-section=\"" + path + "/\"></script>" + layout
+    }
     let start = "<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><base href=\"" + base + "\"><title>" + title + " · MoiDoks</title>"
     let end = "</article></main><footer>MoiDoks · Feito com Moi e WebAssembly<a href=\"https://github.com/moislang/moidoks\">Contribuir no GitHub ↗</a></footer></body></html>"
     var directory = "dist/"

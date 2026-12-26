@@ -1,0 +1,15 @@
+package lesson
+import moilang.library.binary.HexDigit
+
+func hexByte(value: int): string {
+    if value < 0 || value > 255 { return "" }
+    let digit = HexDigit()
+    return bytesText([digit.encode(value / 16), digit.encode(value % 16)])
+}
+
+func main(): int {
+    if hexByte(7) != "07" { return 1 }
+    if hexByte(171) != "ab" { return 2 }
+    if hexByte(256) != "" { return 3 }
+    return 0
+}

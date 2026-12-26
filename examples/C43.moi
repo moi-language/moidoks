@@ -1,0 +1,19 @@
+package demo
+
+struct Ratio {
+    var ok: bool
+    var value: int
+}
+
+func divide(a: int, b: int): Ratio {
+    if b == 0 { return Ratio(false, 0) }
+    return Ratio(true, a / b)
+}
+
+func main(): int {
+    let zero = divide(0, 5)
+    if !zero.ok || zero.value != 0 { return 1 }
+    let failure = divide(5, 0)
+    if failure.ok { return 2 }
+    return 0
+}

@@ -1,0 +1,13 @@
+package sample
+
+import moilang.library.io.Console
+
+func area(width: int, height: int): int {
+    return width * height
+}
+
+func main(): int {
+    let tiles = area(4, 6)
+    Console.printline("${tiles}")
+    return 0
+}

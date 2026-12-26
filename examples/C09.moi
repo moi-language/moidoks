@@ -1,0 +1,26 @@
+package sample
+
+import moilang.library.io.Console
+
+func calculate(a: int, op: string, b: int): string {
+    if op == "+" { return "${a + b}" }
+    if op == "-" { return "${a - b}" }
+    if op == "*" { return "${a * b}" }
+    if op == "/" {
+        if b == 0 { return "DIV_ZERO" }
+        return "${a / b}"
+    }
+    return "UNKNOWN"
+}
+
+func main(): int {
+    let result = calculate(12, "/", 3)
+    Console.printline(result)
+    if result != "4" { return 1 }
+    if calculate(2, "+", 3) != "5" { return 2 }
+    if calculate(9, "-", 1) != "8" { return 3 }
+    if calculate(4, "*", 2) != "8" { return 4 }
+    if calculate(1, "/", 0) != "DIV_ZERO" { return 5 }
+    if calculate(1, "?", 0) != "UNKNOWN" { return 6 }
+    return 0
+}

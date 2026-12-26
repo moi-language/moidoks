@@ -1,0 +1,17 @@
+package lesson
+
+func firstDrop(data: int[]): int {
+    var i = 1
+    while i < data.len() {
+        if data[i] < data[i - 1] { return i }
+        i = i + 1
+    }
+    return -1
+}
+
+func main(): int {
+    if firstDrop([8, 5]) != 1 { return 1 }
+    if firstDrop([4, 4, 3]) != 2 { return 2 }
+    if firstDrop([1, 2]) != -1 { return 3 }
+    return 0
+}

@@ -1,0 +1,25 @@
+package lesson
+
+interface Rate {
+    method cost(units: int): int
+}
+
+class Standard : Rate {
+    public method cost(units: int): int { return units * 3 }
+}
+
+class Member : Rate {
+    public method cost(units: int): int { return units * 2 }
+}
+
+func bill(rate: Rate, units: int): int {
+    if units < 0 { return -1 }
+    return rate.cost(units)
+}
+
+func main(): int {
+    if bill(Standard(), 2) != 6 { return 1 }
+    if bill(Member(), 2) != 4 { return 2 }
+    if bill(Member(), -1) != -1 { return 3 }
+    return 0
+}

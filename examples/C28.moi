@@ -1,0 +1,20 @@
+package demo
+
+class Stock {
+    private var left: int
+    public constructor() { left = 5 }
+    public method take(n: int): bool {
+        if n <= 0 || n > left { return false }
+        left = left - n
+        return true
+    }
+    public method available(): int { return left }
+}
+
+func main(): int {
+    let store = Stock()
+    if store.take(6) { return 1 }
+    if !store.take(5) { return 2 }
+    if store.available() != 0 { return 3 }
+    return 0
+}

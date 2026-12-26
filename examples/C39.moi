@@ -1,0 +1,10 @@
+package demo
+
+func main(): int {
+    var source = [4, 6]
+    let count = source.len()
+    var target = source
+    if target.len() != count { return 1 }
+    if target[0] + target[1] != 10 { return 2 }
+    return 0
+}

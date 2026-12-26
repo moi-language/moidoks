@@ -1,0 +1,17 @@
+package lesson
+import moilang.library.testing.assertions.Assertions
+
+func within(n: int): bool { return n >= 0 && n < 3 }
+
+func failed(n: int, expected: bool): int {
+    let checks = Assertions(0, 0)
+    checks.assertTrue(within(n) == expected)
+    return checks.failedCount()
+}
+
+func main(): int {
+    if failed(0, true) != 0 { return 1 }
+    if failed(2, true) != 0 { return 2 }
+    if failed(3, true) != 1 { return 3 }
+    return 0
+}

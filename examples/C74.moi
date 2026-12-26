@@ -1,0 +1,15 @@
+package lesson
+
+public func submit(authorized: bool, exists: bool, valid: bool): int {
+    if !authorized { return 403 }
+    if exists { return 409 }
+    if !valid { return 400 }
+    return 202
+}
+
+func main(): int {
+    if submit(true, false, true) != 202 { return 1 }
+    if submit(true, true, true) != 409 { return 2 }
+    if submit(true, false, false) != 400 { return 3 }
+    return 0
+}

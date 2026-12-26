@@ -1,0 +1,38 @@
+package demo
+
+class Board {
+    private var done: bool[]
+    public constructor() { done = [] }
+    public method add(): int {
+        done.push(false)
+        return done.len() - 1
+    }
+    public method finish(id: int): bool {
+        if id < 0 || id >= done.len() { return false }
+        if done[id] { return false }
+        done[id] = true
+        return true
+    }
+    public method pending(): int {
+        var i = 0
+        var total = 0
+        while i < done.len() {
+            if !done[i] { total = total + 1 }
+            i = i + 1
+        }
+        return total
+    }
+}
+
+func main(): int {
+    let board = Board()
+    let first = board.add()
+    let second = board.add()
+    if board.pending() != 2 { return 1 }
+    if !board.finish(first) { return 2 }
+    if board.finish(first) || board.finish(-1) { return 3 }
+    if board.pending() != 1 { return 4 }
+    if !board.finish(second) { return 5 }
+    if board.pending() != 0 { return 6 }
+    return 0
+}

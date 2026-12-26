@@ -1,0 +1,22 @@
+package lesson
+import moilang.library.algorithms.sorting.Sorting
+
+func position(target: int): int {
+    let order = Sorting<int>((a: int, b: int) -> a < b)
+    let data = order.sorted([7, 1, 4, 4])
+    var lo = 0
+    var hi = data.len()
+    while lo < hi {
+        let mid = lo + (hi - lo) / 2
+        if data[mid] < target { lo = mid + 1 }
+        else { hi = mid }
+    }
+    return lo
+}
+
+func main(): int {
+    if position(1) != 0 { return 1 }
+    if position(4) != 1 { return 2 }
+    if position(9) != 4 { return 3 }
+    return 0
+}

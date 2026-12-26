@@ -1,0 +1,22 @@
+package demo
+
+func validPort(text: string): bool {
+    let bytes = textBytes(text)
+    if bytes.len() == 0 || bytes.len() > 5 { return false }
+    var value = 0
+    var i = 0
+    while i < bytes.len() {
+        let digit = bytes[i] - 48
+        if digit < 0 || digit > 9 { return false }
+        value = value * 10 + digit
+        i = i + 1
+    }
+    return value >= 1 && value <= 65535
+}
+
+func main(): int {
+    if !validPort("443") || !validPort("65535") { return 1 }
+    if validPort("") || validPort("0") { return 2 }
+    if validPort("65536") || validPort("12x") { return 3 }
+    return 0
+}

@@ -1,0 +1,16 @@
+package lesson
+import moilang.library.io.Console
+
+func label(ok: bool, detail: bool): string {
+    if !ok { return "ERR" }
+    if detail { return "OK 200" }
+    return "OK"
+}
+
+func main(): int {
+    if label(true, false) != "OK" { return 1 }
+    if label(false, true) != "ERR" { return 2 }
+    if label(true, true) != "OK 200" { return 3 }
+    Console.printline(label(true, true))
+    return 0
+}

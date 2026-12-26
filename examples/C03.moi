@@ -1,0 +1,10 @@
+package sample
+
+import moilang.library.io.Console
+
+func main(): int {
+    let minutes: int = 2
+    let seconds = minutes * 60
+    Console.printline("${seconds}")
+    return 0
+}

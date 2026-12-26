@@ -1,0 +1,16 @@
+package demo
+
+func bump(n: int): int { return n + 1 }
+
+func update(values: int[]): int {
+    values[0] = bump(values[0])
+    return values[0]
+}
+
+func main(): int {
+    let values = [5]
+    let before = values[0]
+    if update(values) != 6 { return 1 }
+    if before != 5 || values[0] != 6 { return 2 }
+    return 0
+}

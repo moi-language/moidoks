@@ -1,0 +1,14 @@
+package contracts
+
+interface Architecture {
+    method code(): int
+}
+
+class Example : Architecture {
+    method code(): int { return 64 }
+}
+
+func main(): int {
+    if Example().code() != 64 { return 1 }
+    return 0
+}

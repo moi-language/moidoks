@@ -1,0 +1,9 @@
+package demo
+
+import moilang.library.io.Console
+
+func main(): int {
+    let path = "notes.moi"
+    Console.printline(path)
+    return 0
+}

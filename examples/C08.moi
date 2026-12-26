@@ -1,0 +1,10 @@
+package sample
+
+import moilang.library.io.Console
+
+func main(): int {
+    let project = "sample"
+    Console.printline("mpkg new ${project}")
+    Console.printline("cd ${project}")
+    return 0
+}

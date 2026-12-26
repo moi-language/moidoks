@@ -1,0 +1,10 @@
+package sample
+
+import moilang.library.io.Console
+
+func main(): int {
+    let boxes = 3
+    let each = 4
+    Console.printline("${boxes * each}")
+    return 0
+}

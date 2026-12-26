@@ -1,0 +1,11 @@
+package sample
+
+import moilang.library.io.Console
+
+func main(): int {
+    let capacity = 8
+    var used = 2
+    used = used + 1
+    Console.printline("${capacity - used}")
+    return 0
+}

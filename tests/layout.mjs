@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { resolve, extname } from "node:path";
 
 const base = "https://docs.test/moidoks/";
-const types = { ".html": "text/html; charset=utf-8", ".mjs": "text/javascript",
+const types = { ".html": "text/html; charset=utf-8", ".js":"text/javascript", ".mjs": "text/javascript",
   ".css": "text/css", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".txt": "text/plain" };
 const fixture = resolve("build/test-registry");
 await mkdir(fixture, {recursive:true});
@@ -19,7 +19,7 @@ await mkdir("build/layout", {recursive:true});
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   for (const width of [1366, 768, 375, 320]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const page = await browser.newPage({ locale: "pt-BR", viewport: { width, height: 900 } });
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(6000);
@@ -27,7 +27,7 @@ try {
       const url = route.request().url();
       if (!url.startsWith(base)) return route.abort();
       const path = url.slice(base.length) + (url.endsWith("/") ? "index.html" : "");
-      if (!/^[a-z./]+$/.test(path) || path.includes("..")) return route.abort();
+      if (!/^[a-z0-9.\/-]+$/.test(path) || path.includes("..")) return route.abort();
       const body = path === "packages.txt" ? packages : await readFile("dist/" + path);
       return route.fulfill({body, contentType:types[extname(path)]});
     });
@@ -39,12 +39,27 @@ try {
     await page.locator("#drawing svg").waitFor();
     await check();
     await page.screenshot({ path: "build/layout/home-" + width + ".png" });
-    if (width <= 900) await page.locator("#menu").click();
-    await page.locator("#topics a[href='sintaxe/']").click();
-    await page.getByText("Resultado = 12", {exact:true}).waitFor();
+    await page.locator(".primary").click();
+    await page.locator("#read").click();
+    await page.locator("#star").click();
+    await page.locator("#locale").selectOption("ja");
+    await page.locator("html[lang=ja] #star[aria-pressed=true]").waitFor();
+    await check();
+    for (const lang of ["pt-br","en","es","fr","de","ja"]) {
+      await page.goto(base+lang+"/livro/17/");
+      await page.locator("#lab button").nth(1).click();
+      await page.locator("#lab button").nth(1).click();
+      await page.getByText(/= 3 \/ 21/).waitFor();
+      await check();
+      await page.goto(base+lang+"/livro/80/");
+      await page.getByText("progress(2, 3) → 66%",{exact:true}).waitFor();
+      await check();
+      if (lang === "en") await page.screenshot({ path:"build/layout/reader-"+width+".png" });
+    }
+    await page.goto(base+"pt-br/");
     await check();
     await page.locator("#find").fill("mpkg");
-    await page.locator("#suggest a").click();
+    await page.locator("#suggest a").first().click();
     await page.locator("#query").fill("MATH");
     await page.getByText("demo.math", {exact:true}).waitFor();
     await check();

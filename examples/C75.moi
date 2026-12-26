@@ -1,0 +1,13 @@
+package lesson
+
+public func rectangle(width: int, height: int): int {
+    if width < 0 || height < 0 { return -1 }
+    return width * height
+}
+
+func main(): int {
+    if rectangle(7, 6) != 42 { return 1 }
+    if rectangle(0, 8) != 0 { return 2 }
+    if rectangle(-1, 9) != -1 { return 3 }
+    return 0
+}

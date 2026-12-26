@@ -1,0 +1,20 @@
+package demo
+
+class Basket {
+    private var count: int
+    public constructor() { count = 0 }
+    public method add(units: int): bool {
+        if units < 1 { return false }
+        count = count + units
+        return true
+    }
+    public method size(): int { return count }
+}
+
+func main(): int {
+    let fruit = Basket()
+    if !fruit.add(3) { return 1 }
+    if fruit.add(0) { return 2 }
+    if fruit.size() != 3 { return 3 }
+    return 0
+}

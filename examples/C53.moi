@@ -1,0 +1,19 @@
+package lesson
+
+func gcd(left: int, right: int): int {
+    var a = left
+    var b = right
+    while b != 0 {
+        let remainder = a % b
+        a = b
+        b = remainder
+    }
+    return a
+}
+
+func main(): int {
+    if gcd(8, 4) != 4 { return 1 }
+    if gcd(21, 15) != 3 { return 2 }
+    if gcd(7, 0) != 7 { return 3 }
+    return 0
+}

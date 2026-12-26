@@ -1,0 +1,19 @@
+package demo
+
+class Counter {
+    private var value: int
+    public constructor() { this.value = 0 }
+    public method next(): int {
+        this.value = this.value + 1
+        return this.value
+    }
+}
+
+func main(): int {
+    let a = Counter()
+    let b = Counter()
+    if a.next() != 1 { return 1 }
+    if a.next() != 2 { return 2 }
+    if b.next() != 1 { return 3 }
+    return 0
+}

@@ -1,0 +1,66 @@
+book|Livro|Book|Libro|Livre|Buch|本
+packages|Pacotes|Packages|Paquetes|Paquets|Pakete|パッケージ
+roadmap|Roadmap|Roadmap|Hoja de ruta|Feuille de route|Roadmap|ロードマップ
+search|Buscar no livro|Search the book|Buscar en el libro|Rechercher|Buch durchsuchen|本を検索
+title|Aprenda Moi|Learn Moi|Aprende Moi|Apprendre Moi|Moi lernen|Moi を学ぶ
+tag|O livro da linguagem|The language book|El libro del lenguaje|Le livre du langage|Das Sprachbuch|プログラミング言語ガイド
+intro|Do primeiro comando à sua própria biblioteca. Leia o código, preveja o resultado e teste cada mudança.|From your first command to your own library. Read the code, predict the result and test each change.|Del primer comando a tu propia biblioteca. Lee el código, predice el resultado y prueba cada cambio.|De la première commande à votre propre bibliothèque. Lisez le code, anticipez le résultat et testez chaque modification.|Vom ersten Befehl zur eigenen Bibliothek. Lies den Code, schätze das Ergebnis und teste jede Änderung.|最初のコマンドから自作ライブラリまで。コードを読み、結果を予測して、変更を一つずつ試しましょう。
+start|Começar a ler|Start reading|Empezar a leer|Commencer|Loslesen|読み始める
+contents|Sumário|Contents|Índice|Sommaire|Inhalt|目次
+v1|Primeiros passos|Getting started|Primeros pasos|Premiers pas|Erste Schritte|はじめに
+v2|Fundamentos|Fundamentals|Fundamentos|Les bases|Grundlagen|言語の基礎
+v3|Modelagem de software|Software design|Diseño de software|Conception logicielle|Softwareentwurf|ソフトウェア設計
+v4|Memória e segurança|Memory and safety|Memoria y seguridad|Mémoire et sûreté|Speicher und Sicherheit|メモリと安全性
+v5|Biblioteca padrão|Standard library|Biblioteca estándar|Bibliothèque standard|Standardbibliothek|標準ライブラリ
+v6|Desenvolvimento profissional|Professional development|Desarrollo profesional|Développement professionnel|Professionelle Entwicklung|実践開発
+v7|Ecossistema e distribuição|Ecosystem and distribution|Ecosistema y distribución|Écosystème et distribution|Ökosystem und Verteilung|エコシステムと配布
+chapter|Capítulo|Chapter|Capítulo|Chapitre|Kapitel|章
+example|Exemplo completo|Complete example|Ejemplo completo|Exemple complet|Vollständiges Beispiel|実行例
+steps|Passo a passo|Step by step|Paso a paso|Pas à pas|Schritt für Schritt|手順
+practices|Boas e más práticas|Good and bad practices|Buenas y malas prácticas|Bonnes et mauvaises pratiques|Gute und schlechte Praxis|推奨例と注意点
+avoid|Evite|Avoid|Evita|À éviter|Vermeiden|避ける
+prefer|Prefira|Prefer|Mejor|À privilégier|Empfohlen|推奨
+exercises|Exercícios|Exercises|Ejercicios|Exercices|Übungen|練習問題
+easy|Iniciante|Beginner|Inicial|Débutant|Einstieg|初級
+mid|Intermediário|Intermediate|Intermedio|Intermédiaire|Mittelstufe|中級
+hard|Avançado|Advanced|Avanzado|Avancé|Fortgeschritten|上級
+hint|Dica|Hint|Pista|Indice|Tipp|ヒント
+answer|Solução comentada|Solution and reasoning|Solución explicada|Solution expliquée|Lösung mit Erklärung|解答と解説
+prev|Anterior|Previous|Anterior|Précédent|Zurück|前へ
+next|Próximo|Next|Siguiente|Suivant|Weiter|次へ
+read|Marcar como lido|Mark as read|Marcar como leído|Marquer comme lu|Als gelesen markieren|既読にする
+saved|Favoritos|Bookmarks|Favoritos|Favoris|Lesezeichen|ブックマーク
+focus|Modo de leitura|Reading mode|Modo lectura|Mode lecture|Lesemodus|読書モード
+auto|Sistema|System|Sistema|Système|System|システム
+light|Claro|Light|Claro|Clair|Hell|ライト
+dark|Escuro|Dark|Oscuro|Sombre|Dunkel|ダーク
+theme|Tema|Theme|Tema|Thème|Design|テーマ
+language|Idioma|Language|Idioma|Langue|Sprache|言語
+no|Nenhum tópico encontrado|No topics found|Sin resultados|Aucun résultat|Keine Treffer|見つかりません
+copy|Copiar|Copy|Copiar|Copier|Kopieren|コピー
+copied|Copiado|Copied|Copiado|Copié|Kopiert|コピー済み
+loading|Consultando o catálogo…|Loading packages…|Cargando paquetes…|Chargement…|Pakete laden…|読み込み中…
+empty|Ainda não há pacotes publicados.|No packages published yet.|Aún no hay paquetes publicados.|Aucun paquet publié pour le moment.|Noch keine Pakete veröffentlicht.|公開済みパッケージはまだありません。
+missing|Nenhum pacote encontrado. Tente outro nome.|No packages found. Try another name.|No hay resultados. Prueba otro nombre.|Aucun résultat. Essayez un autre nom.|Keine Treffer. Versuche einen anderen Namen.|該当するパッケージがありません。別の名前をお試しください。
+error|Catálogo indisponível. Use mpkg search no terminal.|Catalog unavailable. Run mpkg search in your terminal.|Catálogo no disponible. Ejecuta mpkg search en la terminal.|Catalogue indisponible. Lancez mpkg search dans le terminal.|Katalog nicht verfügbar. Führe mpkg search im Terminal aus.|カタログを取得できません。端末で mpkg search を実行してください。
+more|Mostrar mais|Show more|Mostrar más|Afficher plus|Mehr anzeigen|もっと見る
+retry|Tentar novamente|Retry|Reintentar|Réessayer|Erneut versuchen|再試行
+find|Buscar pacotes|Search packages|Buscar paquetes|Rechercher un paquet|Pakete suchen|パッケージ検索
+install|Digite parte do nome e copie o comando de instalação. A lista vem de mpkg search e tem atualização agendada a cada hora.|Type part of a name and copy the install command. The list comes from mpkg search and is scheduled to refresh hourly.|Escribe parte del nombre y copia el comando de instalación. La lista de mpkg search se actualiza cada hora.|Saisissez une partie du nom et copiez la commande d’installation. La liste de mpkg search est actualisée toutes les heures.|Suche nach einem Namen und kopiere den Installationsbefehl. Die Liste von mpkg search wird stündlich aktualisiert.|名前の一部を入力し、インストールコマンドをコピーできます。mpkg search の一覧は毎時更新予定です。
+review|Revisão|Review|Repaso|Révision|Rückblick|復習
+onPage|Nesta página|On this page|En esta página|Sur cette page|Auf dieser Seite|このページ
+lab|Laboratório|Lab|Laboratorio|Atelier|Labor|実験
+reset|Reiniciar|Reset|Reiniciar|Réinitialiser|Zurücksetzen|リセット
+trace|Some os pares até o limite. Avance uma iteração por vez e observe a soma parcial.|Sum even numbers up to the limit. Advance one iteration at a time and watch the running total.|Suma los pares hasta el límite. Avanza una iteración y observa la suma parcial.|Additionnez les nombres pairs jusqu’à la limite. Observez le total à chaque étape.|Addiere gerade Zahlen bis zum Grenzwert. Beobachte die Summe nach jedem Schritt.|上限までの偶数を足します。1回ずつ進めて合計の変化を確認しましょう。
+limit|Limite|Limit|Límite|Limite|Grenzwert|上限
+total|Soma|Sum|Suma|Somme|Summe|合計
+step|Etapa|Step|Paso|Étape|Schritt|手順
+diagnostic|Erro intencional|Intentional error|Error intencional|Erreur volontaire|Absichtlicher Fehler|意図的なエラー
+diagnose|A classe declara o contrato mas omite code(). O compilador exige uma implementação com a mesma assinatura. Adicione o método e repita a verificação.|The class declares the contract but omits code(). The compiler requires a matching signature. Add the method and check again.|La clase declara el contrato pero omite code(). El compilador exige la misma firma. Añade el método y vuelve a comprobar.|La classe déclare le contrat mais omet code(). Le compilateur exige la même signature. Ajoutez la méthode et vérifiez à nouveau.|Die Klasse verspricht den Vertrag, doch code() fehlt. Ergänze die Methode mit passender Signatur und prüfe erneut.|クラスが契約を宣言しましたが code() がありません。同じシグネチャのメソッドを追加して再確認してください。
+ref|Referência|Reference|Referencia|Référence|Referenz|リファレンス
+status|Metas para a versão estável, sem datas de entrega. Confira o andamento de cada item no GitHub.|Goals for a stable release with no fixed dates. Check each issue on GitHub for progress.|Objetivos para la versión estable, sin fechas fijas. Consulta cada tarea en GitHub.|Objectifs pour la version stable sans échéance fixe. Consultez les tickets sur GitHub.|Ziele für eine stabile Version ohne feste Termine. Den Stand findest du auf GitHub.|安定版に向けた目標です。期日は未定です。進捗は GitHub で確認してください。
+note|Prévia · Confira o SDK e o destino antes de executar. Um exemplo pode modelar apenas uma parte do recurso.|Preview · Check the SDK and target before running. An example may model only part of a feature.|Vista previa · Verifica el SDK y el destino. Un ejemplo puede modelar solo parte de una función.|Aperçu · Vérifiez le SDK et la cible. Un exemple peut modéliser une partie de la fonctionnalité.|Vorschau · Prüfe SDK und Zielplattform. Beispiele können Teilaspekte modellieren.|プレビュー版です。実行前に SDK と対象環境を確認してください。例では機能の一部だけをモデル化することがあります。
+minute|min de leitura|min read|min de lectura|min de lecture|Min. Lesezeit|分で読めます
+resume|Continuar|Resume|Continuar|Reprendre|Fortsetzen|続きを読む
+font|Tamanho do texto|Text size|Tamaño del texto|Taille du texte|Schriftgröße|文字サイズ
+guide|Guia de publicação|Publishing guide|Guía de publicación|Guide de publication|Veröffentlichung|公開ガイド

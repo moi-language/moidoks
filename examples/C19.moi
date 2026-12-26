@@ -1,0 +1,15 @@
+package sample
+
+import moilang.library.io.Console
+
+func charge(price: int): int {
+    let fee = 2
+    return price + fee
+}
+
+func main(): int {
+    let fee = 7
+    let total = charge(10) + fee
+    Console.printline("${total}")
+    return 0
+}

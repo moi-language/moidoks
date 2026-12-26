@@ -1,0 +1,16 @@
+package demo
+
+interface Meter {
+    method read(): int
+}
+
+class Fixed : Meter {
+    public method read(): int { return 8 }
+}
+
+func high(sensor: Meter): bool { return sensor.read() > 7 }
+
+func main(): int {
+    if !high(Fixed()) { return 1 }
+    return 0
+}

@@ -1,0 +1,15 @@
+package demo
+
+class Timer {
+    private var seconds: int
+    public constructor(minutes: int) {
+        this.seconds = minutes * 60
+    }
+    public method read(): int { return this.seconds }
+}
+
+func main(): int {
+    let tea = Timer(3)
+    if tea.read() != 180 { return 1 }
+    return 0
+}

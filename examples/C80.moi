@@ -1,0 +1,13 @@
+package lesson
+
+public func progress(done: int, count: int): int {
+    if count <= 0 || done < 0 || done > count { return -1 }
+    return done * 100 / count
+}
+
+func main(): int {
+    if progress(2, 3) != 66 { return 1 }
+    if progress(6, 6) != 100 { return 2 }
+    if progress(2, 0) != -1 { return 3 }
+    return 0
+}

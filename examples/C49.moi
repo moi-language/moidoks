@@ -1,0 +1,16 @@
+package lesson
+import moilang.library.collections.array.Array
+
+func sample(index: int): int {
+    let values = Array<int>()
+    values.append(5)
+    values.append(9)
+    return values.at(index, -1)
+}
+
+func main(): int {
+    if sample(0) != 5 { return 1 }
+    if sample(1) != 9 { return 2 }
+    if sample(2) != -1 { return 3 }
+    return 0
+}

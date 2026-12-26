@@ -1,0 +1,14 @@
+package lesson
+import moilang.library.time.Gregorian
+
+func hours(year: int, month: int): int {
+    let days = Gregorian().daysInMonth(year, month)
+    return days * 24
+}
+
+func main(): int {
+    if hours(2023, 2) != 672 { return 1 }
+    if hours(2000, 2) != 696 { return 2 }
+    if hours(1900, 2) != 672 { return 3 }
+    return 0
+}

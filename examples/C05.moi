@@ -1,0 +1,9 @@
+package sample
+
+import moilang.library.io.Console
+
+func main(): int {
+    let folder = "demo"
+    Console.printline("${folder}/Main.moi")
+    return 0
+}

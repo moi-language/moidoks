@@ -1,0 +1,15 @@
+package lesson
+import moilang.library.flow.FlowPartitions
+
+func partition(size: int, workers: int, ordered: bool): int {
+    let parts = FlowPartitions.count(size, workers, ordered)
+    if parts == 0 { return 0 }
+    return FlowPartitions.end(size, 0, parts)
+}
+
+func main(): int {
+    if partition(12, 3, false) != 4 { return 1 }
+    if partition(10, 3, false) != 3 { return 2 }
+    if partition(10, 3, true) != 10 { return 3 }
+    return 0
+}

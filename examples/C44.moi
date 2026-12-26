@@ -1,0 +1,15 @@
+package demo
+
+interface ProcessorArchitecture {
+    method code(): int
+}
+
+class Known : ProcessorArchitecture {
+    public method code(): int { return 64 }
+}
+
+func main(): int {
+    let cpu: ProcessorArchitecture = Known()
+    if cpu.code() != 64 { return 1 }
+    return 0
+}

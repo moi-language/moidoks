@@ -1,0 +1,13 @@
+package lesson
+import moilang.library.text.Strings
+
+func marker(line: string): int {
+    return Strings.indexOf(line, "=")
+}
+
+func main(): int {
+    if marker("x=7") != 1 { return 1 }
+    if marker("=0") != 0 { return 2 }
+    if marker("abc") != -1 { return 3 }
+    return 0
+}

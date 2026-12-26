@@ -1,0 +1,22 @@
+package demo
+
+class Window {
+    private var readings: int[]
+    public constructor() { readings = [] }
+    public method record(value: int): int {
+        readings.push(value)
+        return readings.len()
+    }
+}
+
+func sample(): int {
+    let window = Window()
+    window.record(8)
+    return window.record(9)
+}
+
+func main(): int {
+    if sample() != 2 { return 1 }
+    if sample() != 2 { return 2 }
+    return 0
+}

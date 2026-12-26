@@ -1,0 +1,10 @@
+package sample
+
+import moilang.library.io.Console
+
+func main(): int {
+    let passed = 6 * 7 == 42
+    if !passed { return 1 }
+    Console.printline("OK")
+    return 0
+}

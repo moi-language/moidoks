@@ -1,0 +1,13 @@
+package demo
+
+class Entry {
+    public var parentId: int
+}
+
+func main(): int {
+    let root = Entry(-1)
+    let leaf = Entry(0)
+    if leaf.parentId != 0 { return 1 }
+    if root.parentId != -1 { return 2 }
+    return 0
+}

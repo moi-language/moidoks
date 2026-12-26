@@ -1,0 +1,11 @@
+package sample
+
+import moilang.library.io.Console
+
+func main(): int {
+    let count: int = 3
+    let open: bool = count > 0
+    let label: string = "open"
+    Console.printline("${label}=${open}")
+    return 0
+}

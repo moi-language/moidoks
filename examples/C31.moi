@@ -1,0 +1,21 @@
+package demo
+
+class Motor {
+    private var watts: int
+    public constructor(watts: int) { this.watts = watts }
+    public method power(): int { return watts }
+}
+
+class Pump {
+    private var motor: Motor
+    public constructor(part: Motor) { motor = part }
+    public method energy(hours: int): int {
+        return this.motor.power() * hours
+    }
+}
+
+func main(): int {
+    let pump = Pump(Motor(60))
+    if pump.energy(3) != 180 { return 1 }
+    return 0
+}

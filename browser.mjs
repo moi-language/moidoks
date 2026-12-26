@@ -1,3 +1,7 @@
+const edition = document.body.classList.contains("edition");
+const lang = document.documentElement.lang.toLowerCase();
+const data = edition ? (await import("./"+lang+"/reader-data.js")).default : null;
+const u = data?.u;
 import { parse, lookup } from "./search.mjs";
 const $ = selector => document.querySelector(selector);
 function element(tag, text) {
@@ -5,6 +9,7 @@ function element(tag, text) {
   node.textContent = text;
   return node;
 }
+if (!edition) {
 const topics = [...document.querySelectorAll("#topics a")];
 const path = location.pathname.replace(/index\.html$/, "");
 for (const a of topics) {
@@ -42,14 +47,15 @@ document.addEventListener("keydown", e => {
 document.addEventListener("click", e => { if (!e.target.closest(".lookup")) suggest.hidden = true; });
 $(".lookup").onfocusout = e => { if (!$(".lookup").contains(e.relatedTarget)) suggest.hidden = true; };
 
+}
 function copier(text, label) {
   const button = element("button", label);
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      button.textContent = "Copiado ✓";
+      button.textContent = (u?.copied ?? "Copiado")+" ✓";
     } catch {
-      window.prompt("Copie o texto", text);
+      window.prompt(u?.copy ?? "Copie o texto", text);
     }
     setTimeout(() => { button.textContent = label; }, 1750);
   };
@@ -59,7 +65,7 @@ for (const pre of document.querySelectorAll("pre")) {
   const code = pre.querySelector("code"), source = code.textContent;
   const caption = element("div", pre.dataset.file);
   caption.className = "caption";
-  caption.append(copier(source, "Copiar"));
+  caption.append(copier(source, u?.copy ?? "Copiar"));
   pre.prepend(caption);
   if (pre.dataset.file.endsWith(".moi")) {
     code.replaceChildren();
@@ -83,7 +89,7 @@ async function directory() {
   const input = $("#query"), status = $("#status"), list = $("#results");
   const more = $("#more"), retry = $("#retry");
   let pages = 1;
-  status.textContent = "Consultando o catálogo…";
+  status.textContent = u?.loading ?? "Consultando o catálogo…";
   more.hidden = retry.hidden = true;
   retry.onclick = directory;
   try {
@@ -94,9 +100,9 @@ async function directory() {
       const matches = lookup(wasm, records, input.value.trim());
       const count = wasm.visibleCount(matches.length, pages);
       const state = wasm.view(true, false, records.length, matches.length);
-      status.textContent = ["", "", "Ainda não há pacotes publicados no Registry.",
-        "Nenhum pacote encontrado. Tente outro nome.",
-        matches.length === 1 ? "1 pacote encontrado" : matches.length + " pacotes encontrados"][state];
+      status.textContent = ["", "", u?.empty ?? "Ainda não há pacotes publicados no Registry.",
+        u?.missing ?? "Nenhum pacote encontrado. Tente outro nome.",
+        u ? u.packages + " · " + matches.length : matches.length === 1 ? "1 pacote encontrado" : matches.length + " pacotes encontrados"][state];
       list.replaceChildren();
       for (const { name, version } of matches.slice(0, count)) {
         const row = element("div", "");
@@ -105,7 +111,7 @@ async function directory() {
         text.append(element("strong", name), "  v" + version);
         const command = "mpkg add " + name;
         const button = copier(command, command + "  ⧉");
-        button.setAttribute("aria-label", "Copiar " + command);
+        button.setAttribute("aria-label", (u?.copy ?? "Copiar")+" " + command);
         row.append(text, button);
         list.append(row);
       }
@@ -115,7 +121,7 @@ async function directory() {
     more.onclick = () => { pages++; render(); };
     render();
   } catch {
-    status.textContent = "Não foi possível carregar o catálogo. Use mpkg search no terminal.";
+    status.textContent = u?.error ?? "Não foi possível carregar o catálogo. Use mpkg search no terminal.";
     retry.hidden = false;
   }
 }
@@ -163,3 +169,5 @@ function illustrate(wasm) {
   art.onpointerleave = () => draw(false);
 }
 if ($("#drawing")) moduleFor("catalog.wasm").then(illustrate).catch(() => { $("#drawing").hidden = true; });
+
+export { data, lang, moduleFor, element };

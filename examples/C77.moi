@@ -1,0 +1,18 @@
+package lesson
+
+public func evenSum(limit: int): int {
+    var total = 0
+    var i = 2
+    while i <= limit {
+        total = total + i
+        i = i + 2
+    }
+    return total
+}
+
+func main(): int {
+    if evenSum(6) != 12 { return 1 }
+    if evenSum(5) != 6 { return 2 }
+    if evenSum(1) != 0 { return 3 }
+    return 0
+}

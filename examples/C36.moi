@@ -1,0 +1,10 @@
+package demo
+
+func main(): int {
+    var slots = [8, 3, 5]
+    let saved = slots[1]
+    slots[1] = 9
+    if saved != 3 { return 1 }
+    if slots[1] != 9 { return 2 }
+    return 0
+}

@@ -1,0 +1,21 @@
+package lesson
+import moilang.library.runtime.process.ProcessArguments
+import moilang.library.io.Console
+
+// The build inserts the same progress function used by the WebAssembly view.
+// @progress
+
+func main(): int {
+    let chapters = ProcessArguments.all()
+    var done = 0
+    var i = 0
+    while i < chapters.len() {
+        if chapters[i] == "done" { done = done + 1 }
+        else if chapters[i] != "todo" { return 2 }
+        i = i + 1
+    }
+    let result = progress(done, chapters.len())
+    if result < 0 { return 1 }
+    Console.printline("${result}%")
+    return 0
+}

@@ -1,0 +1,21 @@
+package demo
+
+interface Fare {
+    method price(km: int): int
+}
+
+class Bike : Fare {
+    public method price(km: int): int { return km * 2 }
+}
+
+class Van : Fare {
+    public method price(km: int): int { return 5 + km * 3 }
+}
+
+func quote(plan: Fare): int { return plan.price(4) }
+
+func main(): int {
+    if quote(Bike()) != 8 { return 1 }
+    if quote(Van()) != 17 { return 2 }
+    return 0
+}
