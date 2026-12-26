@@ -27,6 +27,20 @@ put("build/Progress.moi",cli);
 assert.equal(run("build/Progress.moi",["done","done","todo"]),"66%");
 assert.equal(run("examples/C68.moi",["a","ab","ax","b"]),"2");
 writeIndex();
+const expected = {
+  Endpoint:"443", Transport:"2 rejected", Backlog:"5", Report:"sales.csv", Cookies:"lang=pt\ntheme=dark", Columns:"Ana\nLisboa", Shipping:"1350",
+  Export:"name,city", Snapshot:"18\n25", Prices:"2", Batches:"3\n3\n4", Invoice:"1000", Release:"1.5"
+};
+const scenarios = read("translations/scenarios.txt").split("\n").map(line=>{
+  const [key,...labels] = line.split("|");
+  const [first,group,id,name] = key.split(" ");
+  const file = name+".moi";
+  const args = name==="Report" ? ["--report","sales.csv"] : [];
+  assert(labels.length===6 && labels.every(Boolean) && ids.includes(id),key);
+  const output = run("examples/"+file,args);
+  assert.equal(output,expected[name],file);
+  return {first,group,id,labels,file,code:source("examples/"+file),output:escape(output),args};
+});
 const lessons = ids.map(id => {
   const file = "book/" + id + ".txt";
   const table = read(file).split("\n").map(line => line.split("|"));
@@ -73,6 +87,16 @@ for (const [col, lang] of locales.entries()) {
   lines(build+"titles", [u.title,...ids.map(title)]);
   lines(build+"paths", [path(""), ...ids.map(href)]);
   const link = (url,label) => '<a href="'+url+'">'+label+'</a>';
+  const groups = Array(81).fill("-");
+  const demos = {};
+  for(const {first,group,id,labels,file,code,output,args} of scenarios) {
+    assert(u[group] && (first==="-" || groups[first]==="-") && !demos[id],group);
+    const label = inline(labels[col]);
+    if(first!=="-") groups[first] = '<summary>'+u[group]+'</summary><a class="scenario" href="'+href(id)+'#scenario">'+label+'</a>';
+    demos[id] = '<h2 id="scenario">'+label+'</h2><pre data-file="'+file+'"><code>'+code+'</code></pre>'+
+      '<pre data-file="Terminal"><code>'+["moil run",file,...args].join(" ")+'</code></pre><samp>'+output+'</samp>';
+  }
+  lines(build+"groups",groups);
   const select = (id,label,items) => '<select id="'+id+'" aria-label="'+label+'">'+items.map(([key,value])=>'<option value="'+key+'">'+value+'</option>').join("")+'</select>';
   put(build+"header",`<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="reader.css">
@@ -99,7 +123,7 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
     const n=Number(id), body=table.map(row=>row[col]);
     if (api) {
       dir("dist/"+href(id));
-      let guide = '<p class="lead">'+inline(body[1])+'</p>'+renderGuide(api,u,escape,link);
+      let guide = '<p class="lead">'+inline(body[1])+'</p>'+(demos[id] || "")+renderGuide(api,u,escape,link);
       if(n===4) guide += '<p>'+link("https://github.com/moislang/packaging/blob/main/sdk.md","Moi SDK ↗")+'</p>';
       lines(build+n,[id,guide]);
       index.push([id,body[0],body.join(" ")+" "+api.signature+" "+api.fixture]);
@@ -110,6 +134,7 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
     dir("dist/"+href(id));
     const flow = diagram(n);
     let extra = flow.length ? '<section class="flow"><h3>'+u.step+'</h3><div>'+flow.map(s=>'<span>'+escape(s)+'</span>').join("")+'</div></section>' : "";
+    extra = (demos[id] || "") + extra;
     if ([29,44].includes(n)) extra += '<h2 id="diagnostic">'+u.diagnostic+'</h2>'+diag+'<p>'+u.diagnose+'</p>'+fix;
     if (n===77) extra += '<section id="lab"><h2>'+u.lab+'</h2><p>'+u.trace+'</p><label>'+u.limit+' <input id="limit" type="range" min="0" max="50" value="6"><output id="n">6</output></label><p id="sum" aria-live="polite"></p></section>';
     const terms = glossary.filter(t=>code.split(/[^A-Za-z0-9_]+/).includes(t[0]));
@@ -126,7 +151,13 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
     lines(build+n,[id,minutes,...fields,code,output,extra || " "]);
     index.push([id,body[0],body.join(" ")+" "+read("examples/C"+id+".moi")]);
   }
-  put(dist+"reader-data.js","export default "+JSON.stringify({u,index})+";\n");
+  for(const {id,group,labels,file} of scenarios) index[Number(id)-1][2] += " "+u[group]+" "+labels[col]+" "+read("examples/"+file);
+  const examples = {};
+  for(const {id,file,labels} of scenarios) {
+    const imports=read("examples/"+file).matchAll(/^import (moilang\.library\..+)$/gm);
+    for(const [,name] of imports) if(!name.endsWith(".Console")) examples[name]=[id,labels[col]];
+  }
+  put(dist+"reader-data.js","export default "+JSON.stringify({u,index,examples})+";\n");
   execFileSync("moil",["build/book.mlbc","run"],{env:{...process.env,EDITION:lang},stdio:"inherit"});
   console.log(lang, "80 chapters rendered");
 }

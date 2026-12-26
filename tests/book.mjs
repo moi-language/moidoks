@@ -3,6 +3,17 @@ import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
 const read = file => readFileSync(file,"utf8");
+const {default:types}=await import("../dist/library.js");
+const ordering=types.find(t=>t.module.endsWith(".ordering.Ordering"));
+assert.match(ordering.doc,/Strict weak ordering/);
+assert(ordering.members.every(m=>m.doc || m.note));
+assert(!ordering.members.some(m=>m.signature.includes("method bound(")));
+assert.match(ordering.members.find(m=>m.signature.includes(" sorted(")).doc,/input remains untouched/);
+for(const {members} of types) {
+  for(const {signature,number} of members) {
+    assert(number>0 && !signature.includes("private "));
+  }
+}
 for (const locale of ["pt-br","en","es","fr","de","ja"]) {
   for(const path of ["","packages/","reference/","roadmap/", ...Array.from({length:80},(_,i)=>"book/"+String(i+1).padStart(2,"0")+"/")]){
     const file = "dist/"+locale+"/"+path+"index.html";
@@ -11,8 +22,15 @@ for (const locale of ["pt-br","en","es","fr","de","ja"]) {
     assert(!html.includes("undefined"),file);
     assert(!/\bRuntime\.|\bvmSocket|\.runtime\.Runtime\b/.test(html),file);
     assert.equal((html.match(/<h1>/g)||[]).length,1,file);
+    if(path==="") {
+      const scenarios=[...html.matchAll(/class="scenario" href="([^"]+)#scenario"/g)];
+      assert.equal(scenarios.length,22);
+      assert.equal(new Set(scenarios.map(([,url])=>url)).size,11);
+      assert.deepEqual(scenarios.slice(0,11).map(m=>m[1]),scenarios.slice(11).map(m=>m[1]));
+      for(const [,url] of scenarios) assert(read("dist/"+url+"index.html").includes('id="scenario"'),url);
+    }
     for(const a of html.matchAll(/(?:href|src)="([^"]+)"/g)){
-      const target=a[1];
+      const target=a[1].split("#")[0];
       if(target.startsWith("https:")||target.startsWith("../")) continue;
       assert(!/\.ya?ml$/.test(target));
       assert(existsSync(resolve("dist",target+(target.endsWith("/")?"index.html":""))),target);

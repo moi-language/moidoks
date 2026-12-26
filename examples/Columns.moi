@@ -1,0 +1,14 @@
+package example
+import moilang.library.io.Console
+import moilang.library.database.Row
+import moilang.library.database.SqlValue
+
+func main(): int {
+    let row = Row()
+    row.add("name", SqlValue.text("Ana"))
+    row.add("name", SqlValue.text("Lisboa"))
+    if row.getString("name").isSuccess() { return 1 }
+    Console.printline(row.at(0).valueOr(SqlValue.nullValue()).asText().valueOr("?"))
+    Console.printline(row.at(1).valueOr(SqlValue.nullValue()).asText().valueOr("?"))
+    return 0
+}

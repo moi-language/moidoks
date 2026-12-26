@@ -1,0 +1,11 @@
+package example
+import moilang.library.io.Console
+import moilang.library.net.tls.TlsClient
+
+func main(): int {
+    let client = TlsClient()
+    if client.getWithStatus("http://localhost/").isSuccess() { return 1 }
+    if client.getWithStatus("https://user@localhost/").isSuccess() { return 2 }
+    Console.printline("2 rejected")
+    return 0
+}

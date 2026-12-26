@@ -1,0 +1,15 @@
+package example
+import moilang.library.io.Console
+
+func payable(cents: int, discount: int): int {
+    if cents < 0 || discount < 0 || discount > cents { return -1 }
+    return cents - discount
+}
+
+func main(): int {
+    if payable(1200, 200) != 1000 { return 1 }
+    if payable(1200, 1200) != 0 { return 2 }
+    if payable(1200, 1201) != -1 { return 3 }
+    Console.printline(payable(1200, 200))
+    return 0
+}

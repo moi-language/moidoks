@@ -1,0 +1,12 @@
+package example
+import moilang.library.io.Console
+import moilang.library.collections.map.HashMap
+
+func main(): int {
+    let hours = HashMap<int, int>((id: int) -> id)
+    hours.put(42, 3)
+    hours.put(42, hours.get(42, 0) + 2)
+    if hours.get(99, 0) != 0 { return 1 }
+    Console.printline(hours.get(42, 0))
+    return 0
+}

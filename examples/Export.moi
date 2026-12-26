@@ -1,0 +1,17 @@
+package example
+import moilang.library.io.Console
+import moilang.library.reflection.Reflection
+
+@Reflect
+class Contact {
+    public var name: string = ""
+    public var city: string = ""
+    private var token: string = ""
+}
+
+func main(): int {
+    let fields = Reflection.fieldsOf<Contact>()
+    if fields.len() != 2 || Reflection.hasField<Contact>("token") { return 1 }
+    Console.printline(fields[0] + "," + fields[1])
+    return 0
+}

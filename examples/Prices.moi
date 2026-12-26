@@ -1,0 +1,14 @@
+package example
+import moilang.library.io.Console
+import moilang.library.algorithms.ordering.Ordering
+
+func main(): int {
+    let order = Ordering<int>((a: int, b: int) -> a < b)
+    let prices = order.sorted([350, 199, 450, 199])
+    if !order.isSorted(prices) || order.compare(199, 350) >= 0 { return 1 }
+    let first = order.lowerBound(prices, 199)
+    let end = order.upperBound(prices, 199)
+    if order.indexOf(prices, 199) != first || order.indexOf(prices, 250) != -1 { return 2 }
+    Console.printline(end - first)
+    return 0
+}

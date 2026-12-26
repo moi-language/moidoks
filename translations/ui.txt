@@ -8,7 +8,7 @@ intro|Consulte contratos de API, limites do runtime e exemplos de integração. 
 start|Abrir o guia|Open guide|Abrir guía|Ouvrir le guide|Handbuch öffnen|ガイドを開く
 contents|Sumário|Contents|Índice|Sommaire|Inhalt|目次
 v1|Processos, arquivos e fluxos|Processes, files and streams|Procesos, archivos y flujos|Processus, fichiers et flux|Prozesse, Dateien und Streams|プロセス、ファイル、ストリーム
-v2|Rede e bancos de dados|Networking and databases|Redes y bases de datos|Réseau et bases de données|Netzwerke und Datenbanken|ネットワークとデータベース
+v2|Rede|Networking|Redes|Réseau|Netzwerke|ネットワーク
 v3|Modelagem de software|Software design|Diseño de software|Conception logicielle|Softwareentwurf|ソフトウェア設計
 v4|Memória e segurança|Memory and safety|Memoria y seguridad|Mémoire et sûreté|Speicher und Sicherheit|メモリと安全性
 v5|Biblioteca padrão|Standard library|Biblioteca estándar|Bibliothèque standard|Standardbibliothek|標準ライブラリ
@@ -69,3 +69,9 @@ integration|Teste de integração|Integration test|Prueba de integración|Test d
 checkout|Execute a verificação na raiz do repositório moil da revisão vinculada. A verificação estática não executa o teste nem confirma suporte no host.|Run this check at the root of the linked moil revision. Static checking does not run the test or establish host support.|Ejecuta la comprobación en la raíz de la revisión enlazada de moil. La comprobación estática no ejecuta la prueba ni garantiza compatibilidad.|Lancez la vérification à la racine de la révision de moil indiquée. La vérification statique ne lance pas le test et ne confirme pas la compatibilité.|Führe die Prüfung im Stamm der verlinkten moil-Revision aus. Die statische Prüfung führt den Test nicht aus und belegt keine Plattformunterstützung.|リンク先の moil リビジョンのルートで確認します。静的検査だけではテストの実行やホストの対応は確認できません。
 apiSearch|Buscar tipo ou método|Find a type or method|Buscar tipo o método|Chercher un type ou une méthode|Typ oder Methode suchen|型またはメソッドを検索
 visibility|Somente public class permite importar uma classe de outro projeto. Sem modificador, a classe é interna ao projeto. Com private class, fica restrita ao arquivo. Um método público não torna a classe pública.|Only public class allows another project to import a class. An unmarked class is project-local. A private class is file-local. A public method does not export its class.|Solo public class permite importar una clase desde otro proyecto. Sin modificador, la clase pertenece al proyecto. Con private class, solo se puede usar en su archivo. Un método público no exporta la clase.|Seule une déclaration public class autorise un autre projet à importer la classe. Sans modificateur, elle reste interne au projet. Avec private class, elle est limitée au fichier. Une méthode publique ne rend pas la classe publique.|Nur public class erlaubt den Import aus einem anderen Projekt. Ohne Modifikator bleibt die Klasse projektintern. Mit private class ist sie nur in derselben Datei sichtbar. Eine öffentliche Methode exportiert die Klasse nicht.|別のプロジェクトからインポートできるのは public class で宣言したクラスだけです。修飾子のないクラスはプロジェクト内、private class は同じファイル内に限定されます。メソッドを公開してもクラスは公開されません。
+databases|Bancos de dados|Databases|Bases de datos|Bases de données|Datenbanken|データベース
+meta|Metaprogramação e genéricos|Metaprogramming and generics|Metaprogramación y genéricos|Métaprogrammation et génériques|Metaprogrammierung und Generics|メタプログラミングとジェネリクス
+parallel|Paralelismo|Parallelism|Paralelismo|Parallélisme|Parallelität|並列処理
+returns|Retorno|Returns|Devuelve|Retour|Rückgabe|戻り値
+parameters|Parâmetros|Parameters|Parámetros|Paramètres|Parameter|引数
+modules|Pacotes e projetos|Packages and projects|Paquetes y proyectos|Paquets et projets|Pakete und Projekte|パッケージとプロジェクト

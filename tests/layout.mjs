@@ -42,6 +42,7 @@ try {
     await page.locator(".primary").click();
     await page.locator("#api").waitFor();
     assert(page.url().endsWith("/pt-br/book/01/"));
+    await page.locator('pre[data-file="API"] .kw').first().waitFor();
     await page.locator("#read").click();
     await page.locator("#star").click();
     await page.locator("#locale").selectOption("ja");
@@ -63,6 +64,17 @@ try {
     await page.locator("#api").waitFor();
     await check();
     await page.goto(base+"de/reference/");
+    await page.locator("#apiSearch").fill("strict weak ordering");
+    const ordering=page.locator("#apiIndex details:visible").filter({hasText:"algorithms.ordering.Ordering"});
+    await ordering.locator("summary").click();
+    await ordering.locator("pre .call").filter({hasText:"lowerBound"}).waitFor();
+    await ordering.locator(".member").filter({hasText:"input remains untouched"}).waitFor();
+    for(const theme of ["light","dark"]) {
+      await page.locator("#theme").selectOption(theme);
+      const colors=await ordering.locator("pre").evaluate(pre=>[".kw",".type",".call"].map(s=>getComputedStyle(pre.querySelector(s)).color));
+      assert.equal(new Set(colors).size,3);
+      await check();
+    }
     await page.locator("#apiSearch").fill("queryBatch");
     await page.locator("#apiIndex details:visible summary").filter({hasText:"TransactionExecutor"}).click();
     await page.locator("#apiIndex pre:visible").filter({hasText:"queryBatch"}).waitFor();

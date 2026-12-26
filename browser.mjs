@@ -21,23 +21,37 @@ function copier(text, label) {
   };
   return button;
 }
-for (const pre of document.querySelectorAll("pre")) {
+function formatCode(pre) {
   const code = pre.querySelector("code"), source = code.textContent;
   const caption = element("div", pre.dataset.file);
   caption.className = "caption";
   caption.append(copier(source, u?.copy ?? "Copiar"));
   pre.prepend(caption);
-  if (pre.dataset.file.endsWith(".moi")) {
-    code.replaceChildren();
-    for (const part of source.split(/("[^"]*"|\b(?:func|let|var|import|package|while|if|return|public|int|Console|\d+)\b)/g)) {
-      const token = element("span", part);
-      if (/^(int|Console)$/.test(part)) token.className = "type";
-      else if (/^["0-9]/.test(part)) token.className = "lit";
-      else if (/^(func|let|var|import|package|while|if|return|public)$/.test(part)) token.className = "kw";
-      code.append(token);
-    }
-  }
+  if (pre.dataset.file.endsWith(".moi") || pre.dataset.file==="API") highlight(code);
 }
+function highlight(code) {
+  const source=code.textContent;
+  const pattern=/\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b\w+\b|->/g;
+  const fragment=document.createDocumentFragment();
+  let offset=0;
+  for(const match of source.matchAll(pattern)) {
+    const word=match[0];
+    let kind;
+    if(word.startsWith("//")) kind="comment";
+    else if(/^(?:func|let|var|import|package|while|if|else|return|public|private|static|class|method|constructor|interface|trait|struct|enum|impl|pulsar|match|for|->)$/.test(word)) kind="kw";
+    else if(/^(?:true|false|\d+)$|^"/.test(word)) kind="lit";
+    else if(/^[A-Z]|^(?:int\d*|bool|string|void|float\d*)$/.test(word)) kind="type";
+    else if(/^(?:<[^()\n]*>)?\(/.test(source.slice(match.index+word.length))) kind="call";
+    else continue;
+    const token=element("span",word);
+    token.className=kind;
+    fragment.append(source.slice(offset,match.index),token);
+    offset=match.index+word.length;
+  }
+  fragment.append(source.slice(offset));
+  code.replaceChildren(fragment);
+}
+for (const pre of document.querySelectorAll("pre[data-file]")) formatCode(pre);
 
 async function moduleFor(name) {
   const response = await fetch(name);
@@ -126,4 +140,4 @@ function illustrate(wasm) {
 }
 if ($("#drawing")) moduleFor("catalog.wasm").then(illustrate).catch(() => { $("#drawing").hidden = true; });
 
-export { data, lang, moduleFor, element };
+export { data, lang, moduleFor, element, formatCode, highlight };

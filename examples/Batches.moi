@@ -1,0 +1,17 @@
+package example
+import moilang.library.io.Console
+import moilang.library.flow.FlowPartitions
+
+func main(): int {
+    let jobs = 10
+    var remaining = FlowPartitions.count(jobs, 3, false)
+    var start = 0
+    while remaining > 0 {
+        let end = FlowPartitions.end(jobs, start, remaining)
+        Console.printline(end - start)
+        start = end
+        remaining = remaining - 1
+    }
+    if start != jobs { return 1 }
+    return 0
+}
