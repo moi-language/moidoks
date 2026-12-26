@@ -106,7 +106,7 @@ button:disabled{opacity:.55;cursor:default}
 .edition header{position:relative;z-index:2}
 @media(max-width:720px){.edition .lookup input{width:100%}.edition .lookup{min-width:0}}
 
-.walk{border:1px solid var(--line);padding:10px 16px 15px;border-radius:10px;margin:16px 0;background:var(--surface)}
-.walk summary{color:var(--accent);padding-left:0}.walk samp{margin-bottom:16px}
-.walk button{margin:3px 6px 0 0;font-size:.9em}
-.walk p{margin-bottom:14px}
+#apiIndex {max-height:55vh;overflow:auto;margin-bottom:2rem}
+#apiIndex details {border-bottom:1px solid var(--line);padding:.6rem 0;overflow-wrap:anywhere}
+#apiIndex summary {font: .9em/1.5 monospace;cursor:pointer}
+#apiIndex pre {padding:1rem;white-space:pre-wrap}

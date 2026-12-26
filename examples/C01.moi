@@ -1,9 +1,0 @@
-package sample
-
-import moilang.library.io.Console
-
-func main(): int {
-    Console.printline("A")
-    Console.printline("B")
-    return 0
-}

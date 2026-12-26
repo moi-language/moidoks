@@ -1,8 +1,0 @@
-package sample
-
-import moilang.library.io.Console
-
-func main(): int {
-    Console.printline("SDK OK")
-    return 0
-}

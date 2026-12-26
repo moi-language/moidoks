@@ -40,25 +40,33 @@ try {
     await check();
     await page.screenshot({ path: "build/layout/home-" + width + ".png" });
     await page.locator(".primary").click();
-    await page.locator(".walk summary").click();
-    await page.locator(".walk button").nth(1).click();
-    await page.locator(".walk samp").filter({hasText:/import/}).waitFor();
+    await page.locator("#api").waitFor();
+    assert(page.url().endsWith("/pt-br/book/01/"));
     await page.locator("#read").click();
     await page.locator("#star").click();
     await page.locator("#locale").selectOption("ja");
     await page.locator("html[lang=ja] #star[aria-pressed=true]").waitFor();
     await check();
     for (const lang of ["pt-br","en","es","fr","de","ja"]) {
-      await page.goto(base+lang+"/livro/17/");
+      await page.goto(base+lang+"/book/77/");
       await page.locator("#lab button").nth(1).click();
       await page.locator("#lab button").nth(1).click();
-      await page.getByText(/= 3 \/ 21/).waitFor();
+      await page.getByText(/= 2 \/ 12/).waitFor();
       await check();
-      await page.goto(base+lang+"/livro/80/");
+      await page.goto(base+lang+"/book/80/");
       await page.getByText("progress(2, 3) → 66%",{exact:true}).waitFor();
       await check();
       if (lang === "en") await page.screenshot({ path:"build/layout/reader-"+width+".png" });
     }
+    await page.goto(base+"fr/livro/14/#source");
+    await page.waitForURL(base+"fr/book/14/#source");
+    await page.locator("#api").waitFor();
+    await check();
+    await page.goto(base+"de/reference/");
+    await page.locator("#apiSearch").fill("queryBatch");
+    await page.locator("#apiIndex details:visible summary").filter({hasText:"TransactionExecutor"}).click();
+    await page.locator("#apiIndex pre:visible").filter({hasText:"queryBatch"}).waitFor();
+    await check();
     await page.goto(base+"pt-br/");
     await check();
     await page.locator("#find").fill("mpkg");
@@ -70,6 +78,7 @@ try {
     await page.getByText(/Nenhum pacote encontrado/).waitFor();
     for (const article of ["instalacao", "recursos", "praticas", "roadmap"]) {
       await page.goto(base + article + "/");
+      await page.locator("#topics").waitFor({state:"attached"});
       await check();
     }
     assert.deepEqual(errors, []);

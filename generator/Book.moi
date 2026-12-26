@@ -1,11 +1,12 @@
 package moidoks
 
-import moilang.library.runtime.Runtime
+import moilang.library.runtime.files.Files
+import moilang.library.runtime.variables.EnvironmentVariables
 
 // Each record has a fixed number of fields validated by the input adapter.
 // The adapter escapes user-facing text and keeps all six translations aligned.
 func lines(path: string): string[] {
-    let bytes = Runtime.readBytes(path)
+    let bytes = Files.readBytes(path)
     var parts: string[] = []
     var field: int[] = []
     var i = 0
@@ -75,7 +76,7 @@ func lesson(u: string[], f: string[]): string {
 }
 
 func main(): int {
-    let lang = Runtime.environment("EDITION")
+    let lang = EnvironmentVariables.get("EDITION")
     var htmlLang = lang
     if lang == "pt-br" { htmlLang = "pt-BR" }
     let base = "build/" + lang + "/"
@@ -83,8 +84,8 @@ func main(): int {
     let u = lines(base+"ui")
     let titles = lines(base+"titles")
     let paths = lines(base+"paths")
-    if u.len() < 67 || titles.len() != 81 || paths.len() != 81 { return 1 }
-    let top = bytesText(Runtime.readBytes(base+"header"))
+    if u.len() < 66 || titles.len() != 81 || paths.len() != 81 { return 1 }
+    let top = bytesText(Files.readBytes(base+"header"))
     var toc = ""
     var current = 0
     var i = 1
@@ -109,28 +110,32 @@ func main(): int {
         var body = ""
         if i == 0 {
             body = "<div class=hero><div><div class=label>" + u[5] + "</div><h1>" + u[4] + "<span>.</span></h1><p class=lead>" + u[6] + "</p>"
-            body = body + "<div class=actions><a class=primary href=\"" + paths[1] + "\">" + u[7] + " →</a>" + link(lang+"/pacotes/",u[47]) + "</div></div><div id=drawing aria-hidden=true></div></div>"
+            body = body + "<div class=actions><a class=primary href=\"" + paths[1] + "\">" + u[7] + " →</a>" + link(lang+"/packages/",u[47]) + "</div></div><div id=drawing aria-hidden=true></div></div>"
             body = body + section("contents",u[8]) + "<div class=volumes>" + toc + "</div>"
         } else if i <= 80 {
             title = titles[i]
             let f = lines(base+"${i}")
-            if f.len() != 23 { return 2 }
-            path = "livro/" + f[0] + "/"
+            if f.len() != 23 && f.len() != 2 { return 2 }
+            path = "book/" + f[0] + "/"
             root = "../../../"
-            body = lesson(u,f) + "<div class=pager>" + link(paths[i-1],"← " + u[28])
+            if i <= 23 {
+                body = "<div class=label>" + u[16] + " " + f[0] + " / 80</div><h1>" + title + "</h1>" + f[1]
+                body = body + "<button id=read aria-pressed=false>" + u[30] + "</button>"
+            } else { body = lesson(u,f) }
+            body = body + "<div class=pager>" + link(paths[i-1],"← " + u[28])
             if i < 80 { body = body + link(paths[i+1],u[29]+" →") }
-            else { body = body + link(lang+"/referencia/",u[59]+" →") }
+            else { body = body + link(lang+"/reference/",u[59]+" →") }
             body = body + "</div><p class=note>" + u[61] + "</p>"
         } else {
             root = "../../"
-            path = "pacotes/"
+            path = "packages/"
             title = u[1]
             if i == 82 { path = "roadmap/" title = u[2] }
-            if i == 83 { path = "referencia/" title = u[59] }
-            body = "<h1>" + title + "</h1>" + bytesText(Runtime.readBytes(base+"${i}"))
+            if i == 83 { path = "reference/" title = u[59] }
+            body = "<h1>" + title + "</h1>" + bytesText(Files.readBytes(base+"${i}"))
         }
         let doc = "<!doctype html><html lang=\"" + htmlLang + "\"><head><meta charset=utf-8><base href=\"" + root + "\"><title>" + title + " · MoiDoks</title>" + top + sidebar + "<article>" + body + end
-        if !Runtime.writeText(target + path + "index.html",doc) { return 3 }
+        if !Files.writeText(target + path + "index.html",doc) { return 3 }
         i = i + 1
     }
     return 0

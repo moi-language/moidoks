@@ -1,6 +1,6 @@
 package lesson
 import moilang.library.io.Console
-import moilang.library.runtime.Runtime
+import moilang.library.runtime.files.Files
 import moilang.library.runtime.process.ProcessArguments
 
 func lines(data: int[]): int {
@@ -20,10 +20,10 @@ func main(): int {
     if lines(textBytes("")) != 0 { return 3 }
     let args = ProcessArguments.all()
     if args.len() == 0 { return 0 }
-    if args.len() != 1 || !Runtime.fileExists(args[0]) {
+    if args.len() != 1 || !Files.exists(args[0]) {
         Console.printline("usage: C57 <file>")
         return 4
     }
-    Console.printline(lines(Runtime.readBytes(args[0])))
+    Console.printline(lines(Files.readBytes(args[0])))
     return 0
 }

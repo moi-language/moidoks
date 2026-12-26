@@ -1,34 +1,10 @@
 package moidoks
+import moilang.library.runtime.files.Files
 
-import moilang.library.runtime.Runtime
-
-func read(path: string): string {
-    if !Runtime.fileExists(path) { return "" }
-    return bytesText(Runtime.readBytes(path))
-}
-
-func page(path: string, title: string, base: string): bool {
-    let article = read("pages/" + path + ".html")
-    var layout = read("layout.html")
-    if path == "inicio" { layout = "<script src=\"entry.js\"></script>" + layout }
-    if article == "" || layout == "" { return false }
-    if path == "pacotes" || path == "roadmap" {
-        layout = "<script src=\"entry.js\" data-section=\"" + path + "/\"></script>" + layout
-    }
-    let start = "<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><base href=\"" + base + "\"><title>" + title + " · MoiDoks</title>"
-    let end = "</article></main><footer>MoiDoks · Feito com Moi e WebAssembly<a href=\"https://github.com/moislang/moidoks\">Contribuir no GitHub ↗</a></footer></body></html>"
-    var directory = "dist/"
-    if path != "inicio" { directory = directory + path + "/" }
-    return Runtime.writeText(directory + "index.html", start + layout + article + end)
-}
-
+// Select the edition in the browser. Keep a working link without scripts.
 func main(): int {
-    if !page("inicio","Moilang","./") { return 1 }
-    if !page("instalacao","Instalação","../") { return 2 }
-    if !page("sintaxe","Sintaxe","../") { return 3 }
-    if !page("recursos","Funcionalidades","../") { return 4 }
-    if !page("praticas","Boas e más práticas","../") { return 5 }
-    if !page("roadmap","Roadmap","../") { return 6 }
-    if !page("pacotes","Pacotes","../") { return 7 }
+    let start = "<!doctype html><html lang=\"en\"><head><meta charset=utf-8><title>MoiDoks</title>"
+    let end = "<script src=\"entry.js\"></script></head><body><a href=\"pt-br/\">MoiDoks</a></body></html>"
+    if !Files.writeText("dist/index.html", start + end) { return 1 }
     return 0
 }

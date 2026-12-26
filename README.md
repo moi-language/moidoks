@@ -1,22 +1,24 @@
 # MoiDoks
 
-[Documentação de Moilang](https://moislang.github.io/moidoks/) e [busca de pacotes](https://moislang.github.io/moidoks/pacotes/).
+[Documentação de Moilang](https://moislang.github.io/moidoks/) e [busca de pacotes](https://moislang.github.io/moidoks/packages/).
 
-Com Bash, Node.js 24 e o SDK contendo `moil` e `mpkg` no PATH, execute `bash build.sh` e sirva `dist/` por HTTP. Use um diretório de saída limpo. A CI fixa as revisões de [moil](https://github.com/moislang/moil), [mpkg](https://github.com/moislang/mpkg) e [packaging](https://github.com/moislang/packaging).
+Com Bash, Node.js 24 e o SDK contendo `moil` e `mpkg` no PATH, defina `MOIL_LIBRARY_ROOT` com o caminho absoluto de `bootstrap/library` da revisão de [moislang/moil](https://github.com/moislang/moil) em `moil.revision`. Inclua `bootstrap/fixtures/projects` no checkout e execute `bash build.sh` e sirva `dist/` por HTTP. Use um diretório de saída limpo. A CI fixa as revisões de [moil](https://github.com/moislang/moil), [mpkg](https://github.com/moislang/mpkg) e [packaging](https://github.com/moislang/packaging).
 
-O livro tem 80 capítulos com três exercícios por capítulo. As edições em português brasileiro, inglês, espanhol, francês, alemão e japonês compartilham fontes e identificadores. Abra [o livro](https://moislang.github.io/moidoks/pt-br/), use a barra para buscar e as setas para mudar de capítulo. Progresso, favoritos, tamanho e tema ficam no navegador.
+O guia tem 23 capítulos de integração com APIs e 57 capítulos sobre modelagem, memória, biblioteca padrão, testes e distribuição. As edições em português brasileiro, inglês, espanhol, francês, alemão e japonês compartilham fontes e identificadores. Abra [o livro](https://moislang.github.io/moidoks/pt-br/), use a barra para buscar e as setas para mudar de capítulo. Progresso, favoritos, tamanho e tema ficam no navegador.
 
 ## Estrutura editorial
 
-O gerador Book.moi escreve o sumário, os capítulos, as práticas, os exercícios e os links das seis edições. Site.moi mantém as páginas originais de consulta. O adaptador de arquivos em generator/prepare.mjs verifica as traduções, executa os exemplos e prepara os dados de entrada. Use a versão de compilador e a biblioteca indicadas no workflow para reproduzir os testes.
+O gerador Book.moi escreve o sumário, os capítulos, as práticas, os exercícios e os links das seis edições. Site.moi cria a entrada do leitor. Os caminhos canônicos usam `book`, `reference`, `packages` e `roadmap`. Os links antigos redirecionam preservando o idioma, a consulta e o fragmento. O adaptador de arquivos em generator/prepare.mjs verifica as traduções, executa os exemplos e prepara os dados de entrada. Use a versão de compilador e a biblioteca indicadas no workflow para reproduzir os testes.
 
-Cada arquivo book/NN.txt tem dez linhas com seis traduções separadas por `|`, em ordem pt-BR, en, es, fr, de e ja. As duas primeiras linhas contêm título e objetivo. Seguem três etapas, duas comparações de práticas (`evite~prefira`) e três exercícios (`pergunta~dica~solução`). Use crases para trechos de código. O arquivo examples/CNN.moi é compartilhado. O exemplo deve terminar com status zero. Erros intencionais são verificados separadamente. Não traduza identificadores dos programas nem comandos.
+Nos capítulos 01 a 23, a primeira linha identifica módulo, teste, método e intervalo de linhas do exemplo. As duas seguintes contêm título e contrato nas seis línguas. O gerador extrai assinaturas públicas e exemplos da revisão fixada em `moil.revision`. Confira os intervalos ao atualizar essa revisão.
+
+Do capítulo 24 em diante, cada arquivo book/NN.txt tem dez linhas com seis traduções separadas por `|`, em ordem pt-BR, en, es, fr, de e ja. As duas primeiras linhas contêm título e objetivo. Seguem três etapas, duas comparações de práticas (`evite~prefira`) e três exercícios (`pergunta~dica~solução`). Use crases para trechos de código. O arquivo examples/CNN.moi é compartilhado. O exemplo deve terminar com status zero. Erros intencionais são verificados separadamente. Não traduza identificadores dos programas nem comandos.
 
 As ilustrações são modelos didáticos. Os laboratórios executam módulos compilados antecipadamente. A página não compila entradas de usuários. O projeto final combina a função progress do capítulo 80 e o adaptador de terminal em projects/Progress.moi.
 
 ## Busca e testes
 
- Catalog.moi compila para WebAssembly e controla a classificação dos resultados, a paginação e as posições da ilustração. O navegador fornece o DOM e as operações de rede. Os testes extraem e executam o código dos artigos e compilam o próprio exemplo da página de sintaxe para Wasm.
+ Catalog.moi compila para WebAssembly e controla a classificação dos resultados, a paginação e as posições da ilustração. O navegador fornece o DOM e as operações de rede. A geração executa os 57 exemplos independentes. Os testes de integração nativa estão no repositório do compilador.
 
 A geração chama `mpkg search` com o endereço HTTPS do Registry. Defina `MOIL_REGISTRY` para testar outro catálogo. A saída contém um nome e uma versão por linha. A interface mostra a versão mais recente de cada pacote. A busca no navegador usa esse arquivo de texto, sem baixar manifestos. O GitHub Pages recebe apenas a pasta dist após validação, a cada envio à main, por execução manual ou na atualização horária. Se o comando falhar, a versão anterior continua publicada.
 

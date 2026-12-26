@@ -1,6 +1,6 @@
 package lesson
 import moilang.library.text.Strings
-import moilang.library.runtime.Runtime
+import moilang.library.runtime.files.Files
 import moilang.library.io.Console
 
 func localSource(name: string): bool {
@@ -12,8 +12,8 @@ func main(): int {
     if localSource("Main.moi") != true { return 1 }
     if localSource("log.txt") != false { return 2 }
     if localSource("../A.moi") != false { return 3 }
-    if Runtime.fileExists("Main.moi") {
-        let size = Runtime.readBytes("Main.moi").len()
+    if Files.exists("Main.moi") {
+        let size = Files.readBytes("Main.moi").len()
         Console.printline(size)
     }
     return 0

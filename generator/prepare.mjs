@@ -1,3 +1,4 @@
+import {apiGuide,renderGuide,redirects,writeIndex} from "./api.mjs";
 // Host adapter: validate records, escape markup, capture real program output
 // and stage the variable-length inputs for the Moi page generator.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -25,9 +26,11 @@ const cli = read("projects/Progress.moi").replace("// @progress",read("examples/
 put("build/Progress.moi",cli);
 assert.equal(run("build/Progress.moi",["done","done","todo"]),"66%");
 assert.equal(run("examples/C68.moi",["a","ab","ax","b"]),"2");
+writeIndex();
 const lessons = ids.map(id => {
   const file = "book/" + id + ".txt";
   const table = read(file).split("\n").map(line => line.split("|"));
+  if (Number(id)<=23) return apiGuide(id,table);
   assert.equal(table.length,10,file);
   table.forEach((row,i) => {
     assert.equal(row.length,6,file + " row " + i);
@@ -62,9 +65,9 @@ for (const [col, lang] of locales.entries()) {
   const build = "build/" + lang + "/";
   const dist = "dist/" + lang + "/";
   const path = part => lang + "/" + part;
-  const href = id => path("livro/" + id + "/");
+  const href = id => path("book/" + id + "/");
   const title = id => inline(lessons[Number(id)-1].table[0][col]);
-  for (const part of ["","pacotes","roadmap","referencia"]) dir(dist+part);
+  for (const part of ["","packages","roadmap","reference"]) dir(dist+part);
   dir(build);
   lines(build+"ui", rows.map(r=>r[col+1]));
   lines(build+"titles", [u.title,...ids.map(title)]);
@@ -75,7 +78,7 @@ for (const [col, lang] of locales.entries()) {
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="reader.css">
 <script type="module" src="reader.mjs"></script></head><body class="edition">
 <header><div class="bar"><a class="brand" href="${lang}/"><img src="mark.svg" width="34" height="32" alt="">MoiDoks</a>
-<nav>${link(path(""),u.book)}${link(path("referencia/"),u.ref)}${link(path("pacotes/"),u.packages)}${link(path("roadmap/"),u.roadmap)}</nav>
+<nav>${link(path(""),u.book)}${link(path("reference/"),u.ref)}${link(path("packages/"),u.packages)}${link(path("roadmap/"),u.roadmap)}</nav>
 <div class="lookup"><label><input type="search" id="find" aria-label="${u.search}" placeholder="${u.search}" autocomplete="off"><kbd>/</kbd></label><div id="suggest" hidden></div></div>
 ${select("locale",u.language,locales.map((l,i)=>[l,names[i]]))}
 <button id="menu" aria-controls="topics" aria-expanded="false">${u.contents}</button></div></header>
@@ -89,17 +92,26 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
 <p id="status" role="status">${u.loading}</p><div id="results"></div><button id="more" hidden>${u.more}</button><button id="retry" hidden>${u.retry}</button>
 <pre data-file="Terminal"><code>mpkg search</code></pre>${link(href("74"),u.guide+" →")}`);
   put(build+"82",'<p>'+u.status+'</p>'+[[148,"10"],[149,"46"],[165,"74"],[150,"79"]].map(([issue,id])=>'<p>'+link("https://github.com/moislang/moil/issues/"+issue,"#"+issue+" · "+title(id)+" ↗")+'</p>').join(""));
-  put(build+"83",glossary.map(t=>"<p><code>"+t[0]+"</code> · "+t[col+1]+"</p>").join("")+'<p>'+u.note+'</p>'+[["moil check · run · build","07"],["mpkg new · add · search","08"],["let · var","12"],["int · bool","13"],["+ − * / %","15"],["func · return","18"],["class · struct","25"],["interface","29"],["T · T[]","32"],["package · import","34"],["MOISL4012","44"],["moil test","60"],["--wasm","77"]].map(([term,id])=>'<p>'+link(href(id),title(id))+' <code>'+term+'</code></p>').join(""));
+  const links = lessons.filter(row=>row.api).map(({id,api})=>'<p>'+link(href(id),title(id))+' · <code>'+api.type+'</code></p>').join("");
+  put(build+"83",'<h2 id="library">'+u.v5+'</h2><p>'+u.visibility+'</p><label class="packageSearch"><input type="search" id="apiSearch" placeholder="'+u.apiSearch+'" aria-label="'+u.apiSearch+'"></label><p id="apiCount" role="status"></p><div id="apiIndex"></div><h2>'+u.integration+'</h2>'+links+'<h2>'+u.ref+'</h2>'+glossary.map(t=>"<p><code>"+t[0]+"</code> · "+t[col+1]+"</p>").join("")+'<p>'+u.note+'</p>'+[["moil check · run · build","76"],["mpkg new · add · search","70"],["class · struct","25"],["interface","29"],["T · T[]","32"],["package · import","34"],["MOISL4012","44"],["moil test","60"],["--wasm","77"]].map(([term,id])=>'<p>'+link(href(id),title(id))+' <code>'+term+'</code></p>').join(""));
   const index = [];
-  for (const { id,table,code,output } of lessons) {
+  for (const { id,table,code,output,api } of lessons) {
     const n=Number(id), body=table.map(row=>row[col]);
+    if (api) {
+      dir("dist/"+href(id));
+      let guide = '<p class="lead">'+inline(body[1])+'</p>'+renderGuide(api,u,escape,link);
+      if(n===4) guide += '<p>'+link("https://github.com/moislang/packaging/blob/main/sdk.md","Moi SDK ↗")+'</p>';
+      lines(build+n,[id,guide]);
+      index.push([id,body[0],body.join(" ")+" "+api.signature+" "+api.fixture]);
+      continue;
+    }
     const fields=body.flatMap(s=>s.split("~")).map(inline);
     const minutes=Math.max(1,Math.ceil(body.join("").length/(lang==="ja"?420:950)));
     dir("dist/"+href(id));
     const flow = diagram(n);
     let extra = flow.length ? '<section class="flow"><h3>'+u.step+'</h3><div>'+flow.map(s=>'<span>'+escape(s)+'</span>').join("")+'</div></section>' : "";
     if ([29,44].includes(n)) extra += '<h2 id="diagnostic">'+u.diagnostic+'</h2>'+diag+'<p>'+u.diagnose+'</p>'+fix;
-    if ([17,77].includes(n)) extra += '<section id="lab"><h2>'+u.lab+'</h2><p>'+(n===17 ? "1 + 2 + … + n" : u.trace)+'</p><label>'+u.limit+' <input id="limit" type="range" min="0" max="50" value="6"><output id="n">6</output></label><p id="sum" aria-live="polite"></p></section>';
+    if (n===77) extra += '<section id="lab"><h2>'+u.lab+'</h2><p>'+u.trace+'</p><label>'+u.limit+' <input id="limit" type="range" min="0" max="50" value="6"><output id="n">6</output></label><p id="sum" aria-live="polite"></p></section>';
     const terms = glossary.filter(t=>code.split(/[^A-Za-z0-9_]+/).includes(t[0]));
     extra += '<details class="terms"><summary>'+u.ref+' · C'+id+'.moi</summary>'+terms.map(t=>'<p><code>'+t[0]+'</code> '+t[col+1]+'</p>').join("")+'</details>';
     if (n===78 || n===80) {
@@ -110,12 +122,13 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
         '<pre data-file="JavaScript"><code>'+escape('const response = await fetch("./'+func+'.wasm")\\nconst { instance } = await WebAssembly.instantiate(\\n    await response.arrayBuffer()\\n)\\nconsole.log(instance.exports.'+func+'('+params+'))').replaceAll('\\n','&#10;')+'</code></pre>'+
         '<section id="project"><h2>'+u.lab+'</h2><label>'+func+'<input id="value" type="range" min="0" max="10" value="2"></label><label>'+u.limit+'<input id="bound" type="range" min="0" max="10" value="3"></label><output id="result"></output></section>';
     }
-    if (n===4) extra += '<p>'+link("https://github.com/moislang/packaging/blob/main/sdk.md","Moi SDK ↗")+'</p>';
     if (n===74) extra += '<p>'+link("https://github.com/moislang/registry/blob/main/PUBLISHING.md",u.guide+" ↗")+'</p>';
     lines(build+n,[id,minutes,...fields,code,output,extra || " "]);
     index.push([id,body[0],body.join(" ")+" "+read("examples/C"+id+".moi")]);
   }
-  put(dist+"reader-data.js","export default "+JSON.stringify({u,index,terms:Object.fromEntries(glossary.map(t=>[t[0],t[col+1]]))})+";\n");
+  put(dist+"reader-data.js","export default "+JSON.stringify({u,index})+";\n");
   execFileSync("moil",["build/book.mlbc","run"],{env:{...process.env,EDITION:lang},stdio:"inherit"});
   console.log(lang, "80 chapters rendered");
 }
+
+redirects(locales,ids);

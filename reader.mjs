@@ -3,8 +3,8 @@ const {u,index} = data;
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
 const route = location.pathname.replace(/index\.html$/, "");
-const current = route.match(/\/livro\/(\d+)\//)?.[1];
-const path = id => lang+"/livro/"+id+"/";
+const current = route.match(/\/book\/(\d+)\//)?.[1];
+const path = id => lang+"/book/"+id+"/";
 const save = (key,value) => { try { localStorage.setItem("moidoks."+key, JSON.stringify(value)); } catch {} };
 function get(key, initial) {
   try { return JSON.parse(localStorage.getItem("moidoks."+key)) ?? initial; } catch { return initial; }
@@ -55,6 +55,14 @@ for (const a of [...topics,...all("nav a")]) {
 }
 if (!current) $("#topics details").open=true;
 const star=$("#star"), read=$("#read");
+// Chapters 1–23 were replaced. Keep existing progress for retained chapters.
+if (!get("developerEdition",false)) {
+  const previous = {completed:get("completed",[]),marked:get("marked",[]),last:get("last",null)};
+  save("previousEdition",previous);
+  for (const key of ["completed","marked"]) save(key,previous[key].filter(id=>Number(id)>23));
+  if (Number(get("last",0))<=23) save("last",null);
+  save("developerEdition",true);
+}
 const marked=new Set(get("marked",[])), completed=new Set(get("completed",[]));
 function update() {
   const saved=$("#bookmarks");
@@ -110,7 +118,7 @@ find.oninput=find.onfocus=()=>{
   const term=fold(find.value.trim());
   results.hidden=!term;
   if(!term) return;
-  if(fold(u.packages+" mpkg registry").includes(term)) results.append(anchor(lang+"/pacotes/",u.packages));
+  if(fold(u.packages+" mpkg registry").includes(term)) results.append(anchor(lang+"/packages/",u.packages));
   const matches=search.filter(([id,,t,b])=>id===term || b.includes(term));
   matches.sort((a,b)=>Number(b[2].includes(term))-Number(a[2].includes(term)));
   for(const [id,title] of matches) results.append(anchor(path(id),id+" · "+title));
@@ -148,8 +156,8 @@ for(const flow of all(".flow")) {
   });
 }
 if($("#lab")) {
-  const wasm=await moduleFor(current==="17" ? "count.wasm" : "sum.wasm");
-  const sum = wasm.countTo || wasm.evenSum;
+  const wasm=await moduleFor("sum.wasm");
+  const sum = wasm.evenSum;
   const limit=$("#limit");
   const reset=stepper($("#lab"),()=>Number(limit.value), i=>{
     $("#n").textContent=limit.value;
@@ -169,29 +177,25 @@ if ($("#project")) {
   value.oninput();
 }
 
-if(current) {
-  const pre=$("article pre");
-  const code=pre.querySelector("code").textContent.split("\n");
-  const steps=[];
-  for(const [number,line] of code.entries()){
-    const names=line.replace(/"[^"]*"/g,"").split(/[^a-zA-Z0-9_]+/);
-    const keys=[...new Set(names.filter(name=>Object.hasOwn(data.terms,name)))];
-    if(keys.length) steps.push({number,line,keys});
-  }
-  const walk=element("details","");
-  walk.className="walk";
-  const panel=element("div","");
-  panel.setAttribute("aria-live","polite");
-  walk.append(element("summary",u.walk),panel);
-  stepper(walk,()=>steps.length-1,i=>{
-    const {number,line,keys}=steps[i];
-    panel.replaceChildren(element("h3",u.line+" "+(number+1)),element("samp",line.trim()));
-    for(const key of keys) {
-      const p=element("p","");
-      p.append(element("code",key)," ",data.terms[key]);
-      panel.append(p);
-    }
+if ($("#apiSearch")) {
+  const {default:types}=await import("./library.js");
+  const input=$("#apiSearch"), container=$("#apiIndex");
+  const entries=types.map(({module,api,source})=>{
+    const item=element("details","");
+    const code=element("pre","");
+    code.append(element("code","import "+module+"\n\n"+api));
+    item.append(element("summary",module.slice("moilang.library.".length)),code,anchor(source,"GitHub ↗"));
+    container.append(item);
+    return {item,keys:fold(module+" "+api)};
   });
-  pre.before(element("p",u.goal));
-  pre.after(walk);
+  input.oninput=()=>{
+    const query=fold(input.value.trim());
+    let count=0;
+    for(const {item,keys} of entries) {
+      item.hidden=!keys.includes(query);
+      if(!item.hidden) count++;
+    }
+    $("#apiCount").textContent=count ? u.v5+" · "+count+" / "+entries.length : u.no;
+  };
+  input.oninput();
 }

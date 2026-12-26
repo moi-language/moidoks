@@ -2,13 +2,13 @@ book|Livro|Book|Libro|Livre|Buch|本
 packages|Pacotes|Packages|Paquetes|Paquets|Pakete|パッケージ
 roadmap|Roadmap|Roadmap|Hoja de ruta|Feuille de route|Roadmap|ロードマップ
 search|Buscar no livro|Search the book|Buscar en el libro|Rechercher|Buch durchsuchen|本を検索
-title|Aprenda Moi|Learn Moi|Aprende Moi|Apprendre Moi|Moi lernen|Moi を学ぶ
-tag|O livro da linguagem|The language book|El libro del lenguaje|Le livre du langage|Das Sprachbuch|プログラミング言語ガイド
-intro|Do primeiro comando à sua própria biblioteca. Leia o código, preveja o resultado e teste cada mudança.|From your first command to your own library. Read the code, predict the result and test each change.|Del primer comando a tu propia biblioteca. Lee el código, predice el resultado y prueba cada cambio.|De la première commande à votre propre bibliothèque. Lisez le code, anticipez le résultat et testez chaque modification.|Vom ersten Befehl zur eigenen Bibliothek. Lies den Code, schätze das Ergebnis und teste jede Änderung.|最初のコマンドから自作ライブラリまで。コードを読み、結果を予測して、変更を一つずつ試しましょう。
-start|Começar a ler|Start reading|Empezar a leer|Commencer|Loslesen|読み始める
+title|Desenvolver com Moi|Developing with Moi|Desarrollo con Moi|Développer en Moi|Entwickeln mit Moi|Moi での開発
+tag|Guia de desenvolvimento|Developer guide|Guía de desarrollo|Guide de développement|Entwicklerhandbuch|開発者ガイド
+intro|Consulte contratos de API, limites do runtime e exemplos de integração. Confira o comportamento em cada destino antes de distribuir.|Explore API contracts, runtime limits and integration examples. Check each target before shipping.|Consulta contratos de API, límites de ejecución y ejemplos de integración. Verifica cada destino antes de distribuir.|Consultez les contrats d’API, les limites du moteur et les exemples d’intégration. Vérifiez chaque cible avant diffusion.|Prüfe API-Verträge, Laufzeitgrenzen und Integrationsbeispiele für jedes Ziel vor der Auslieferung.|API 契約、実行環境の制約、統合例を参照し、配布前に各ターゲットの動作を確認します。
+start|Abrir o guia|Open guide|Abrir guía|Ouvrir le guide|Handbuch öffnen|ガイドを開く
 contents|Sumário|Contents|Índice|Sommaire|Inhalt|目次
-v1|Primeiros passos|Getting started|Primeros pasos|Premiers pas|Erste Schritte|はじめに
-v2|Fundamentos|Fundamentals|Fundamentos|Les bases|Grundlagen|言語の基礎
+v1|Processos, arquivos e fluxos|Processes, files and streams|Procesos, archivos y flujos|Processus, fichiers et flux|Prozesse, Dateien und Streams|プロセス、ファイル、ストリーム
+v2|Rede e bancos de dados|Networking and databases|Redes y bases de datos|Réseau et bases de données|Netzwerke und Datenbanken|ネットワークとデータベース
 v3|Modelagem de software|Software design|Diseño de software|Conception logicielle|Softwareentwurf|ソフトウェア設計
 v4|Memória e segurança|Memory and safety|Memoria y seguridad|Mémoire et sûreté|Speicher und Sicherheit|メモリと安全性
 v5|Biblioteca padrão|Standard library|Biblioteca estándar|Bibliothèque standard|Standardbibliothek|標準ライブラリ
@@ -21,9 +21,9 @@ practices|Boas e más práticas|Good and bad practices|Buenas y malas prácticas
 avoid|Evite|Avoid|Evita|À éviter|Vermeiden|避ける
 prefer|Prefira|Prefer|Mejor|À privilégier|Empfohlen|推奨
 exercises|Exercícios|Exercises|Ejercicios|Exercices|Übungen|練習問題
-easy|Iniciante|Beginner|Inicial|Débutant|Einstieg|初級
-mid|Intermediário|Intermediate|Intermedio|Intermédiaire|Mittelstufe|中級
-hard|Avançado|Advanced|Avanzado|Avancé|Fortgeschritten|上級
+easy|Contrato|Contract|Contrato|Contrat|Vertrag|契約
+mid|Variação|Variant|Variante|Variante|Variante|応用
+hard|Caso limite|Boundary case|Caso límite|Cas limite|Grenzfall|境界条件
 hint|Dica|Hint|Pista|Indice|Tipp|ヒント
 answer|Solução comentada|Solution and reasoning|Solución explicada|Solution expliquée|Lösung mit Erklärung|解答と解説
 prev|Anterior|Previous|Anterior|Précédent|Zurück|前へ
@@ -64,6 +64,8 @@ minute|min de leitura|min read|min de lectura|min de lecture|Min. Lesezeit|分�
 resume|Continuar|Resume|Continuar|Reprendre|Fortsetzen|続きを読む
 font|Tamanho do texto|Text size|Tamaño del texto|Taille du texte|Schriftgröße|文字サイズ
 guide|Guia de publicação|Publishing guide|Guía de publicación|Guide de publication|Veröffentlichung|公開ガイド
-walk|Ler por instrução|Read by instruction|Leer por instrucción|Lire par instruction|Anweisungen erkunden|命令ごとに読む
-line|Linha|Line|Línea|Ligne|Zeile|行
-goal|Antes de executar, preveja a saída. Compare sua previsão com o resultado abaixo.|Predict the output before running. Compare your prediction with the result below.|Predice la salida antes de ejecutar y compárala con el resultado.|Prévoyez la sortie avant l’exécution et comparez votre réponse au résultat.|Sage vor dem Ausführen die Ausgabe voraus und vergleiche sie mit dem Ergebnis.|実行前に出力を予測し、下の結果と比べてみましょう。
+source|Uso no código|Call site|Uso en el código|Exemple d’appel|Aufrufbeispiel|使用例
+integration|Teste de integração|Integration test|Prueba de integración|Test d’intégration|Integrationstest|統合テスト
+checkout|Execute a verificação na raiz do repositório moil da revisão vinculada. A verificação estática não executa o teste nem confirma suporte no host.|Run this check at the root of the linked moil revision. Static checking does not run the test or establish host support.|Ejecuta la comprobación en la raíz de la revisión enlazada de moil. La comprobación estática no ejecuta la prueba ni garantiza compatibilidad.|Lancez la vérification à la racine de la révision de moil indiquée. La vérification statique ne lance pas le test et ne confirme pas la compatibilité.|Führe die Prüfung im Stamm der verlinkten moil-Revision aus. Die statische Prüfung führt den Test nicht aus und belegt keine Plattformunterstützung.|リンク先の moil リビジョンのルートで確認します。静的検査だけではテストの実行やホストの対応は確認できません。
+apiSearch|Buscar tipo ou método|Find a type or method|Buscar tipo o método|Chercher un type ou une méthode|Typ oder Methode suchen|型またはメソッドを検索
+visibility|Somente public class permite importar uma classe de outro projeto. Sem modificador, a classe é interna ao projeto. Com private class, fica restrita ao arquivo. Um método público não torna a classe pública.|Only public class allows another project to import a class. An unmarked class is project-local. A private class is file-local. A public method does not export its class.|Solo public class permite importar una clase desde otro proyecto. Sin modificador, la clase pertenece al proyecto. Con private class, solo se puede usar en su archivo. Un método público no exporta la clase.|Seule une déclaration public class autorise un autre projet à importer la classe. Sans modificateur, elle reste interne au projet. Avec private class, elle est limitée au fichier. Une méthode publique ne rend pas la classe publique.|Nur public class erlaubt den Import aus einem anderen Projekt. Ohne Modifikator bleibt die Klasse projektintern. Mit private class ist sie nur in derselben Datei sichtbar. Eine öffentliche Methode exportiert die Klasse nicht.|別のプロジェクトからインポートできるのは public class で宣言したクラスだけです。修飾子のないクラスはプロジェクト内、private class は同じファイル内に限定されます。メソッドを公開してもクラスは公開されません。

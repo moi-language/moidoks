@@ -1,6 +1,5 @@
-const edition = document.body.classList.contains("edition");
 const lang = document.documentElement.lang.toLowerCase();
-const data = edition ? (await import("./"+lang+"/reader-data.js")).default : null;
+const data = (await import("./"+lang+"/reader-data.js")).default;
 const u = data?.u;
 import { parse, lookup } from "./search.mjs";
 const $ = selector => document.querySelector(selector);
@@ -8,45 +7,6 @@ function element(tag, text) {
   const node = document.createElement(tag);
   node.textContent = text;
   return node;
-}
-if (!edition) {
-const topics = [...document.querySelectorAll("#topics a")];
-const path = location.pathname.replace(/index\.html$/, "");
-for (const a of topics) {
-  if (a.pathname === path) a.setAttribute("aria-current", "page");
-}
-const nav = [...document.querySelectorAll("nav a")];
-(nav.find(a => a.pathname === path) || nav[0]).classList.add("active");
-$("#menu").onclick = () => {
-  $("#menu").setAttribute("aria-expanded", String($("#topics").classList.toggle("open")));
-};
-
-const find = $("#find"), suggest = $("#suggest");
-const fold = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-function complete() {
-  const query = fold(find.value.trim());
-  suggest.replaceChildren();
-  for (const topic of topics) {
-    if (fold(topic.textContent + " " + topic.dataset.keys).includes(query))
-      suggest.append(topic.cloneNode(true));
-  }
-  if (!suggest.children.length) suggest.append("Nenhum tópico encontrado.");
-  suggest.hidden = !query;
-}
-find.oninput = find.onfocus = complete;
-find.onkeydown = e => {
-  if (!suggest.hidden && e.key === "Enter") suggest.querySelector("a")?.click();
-};
-document.addEventListener("keydown", e => {
-  if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== "INPUT") {
-    e.preventDefault();
-    find.focus();
-  }
-  if (e.key === "Escape") { suggest.hidden = true; find.blur(); }
-});
-document.addEventListener("click", e => { if (!e.target.closest(".lookup")) suggest.hidden = true; });
-$(".lookup").onfocusout = e => { if (!$(".lookup").contains(e.relatedTarget)) suggest.hidden = true; };
-
 }
 function copier(text, label) {
   const button = element("button", label);
@@ -126,15 +86,6 @@ async function directory() {
   }
 }
 if ($("#query")) directory();
-if ($("#demo")) moduleFor("soma.wasm").then(wasm => {
-  const limit = $("#limit");
-  limit.oninput = () => {
-    $("#n").textContent = limit.value;
-    $("#sum").textContent = "Resultado = " + wasm.somaPares(Number(limit.value));
-  };
-  limit.oninput();
-  $("#demo").hidden = false;
-}).catch(() => { $("#demo").hidden = true; });
 
 function illustrate(wasm) {
   const art = $("#drawing");
