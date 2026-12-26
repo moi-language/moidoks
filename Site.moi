@@ -1,0 +1,30 @@
+package moidoks
+
+import moilang.library.runtime.Runtime
+
+func read(path: string): string {
+    if !Runtime.fileExists(path) { return "" }
+    return bytesText(Runtime.readBytes(path))
+}
+
+func page(path: string, title: string, base: string): bool {
+    let article = read("pages/" + path + ".html")
+    let layout = read("layout.html")
+    if article == "" || layout == "" { return false }
+    let start = "<!doctype html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><base href=\"" + base + "\"><title>" + title + " · MoiDoks</title>"
+    let end = "</article></main><footer>MoiDoks · Feito com Moi e WebAssembly<a href=\"https://github.com/moislang/moidoks\">Contribuir no GitHub ↗</a></footer></body></html>"
+    var directory = "dist/"
+    if path != "inicio" { directory = directory + path + "/" }
+    return Runtime.writeText(directory + "index.html", start + layout + article + end)
+}
+
+func main(): int {
+    if !page("inicio","Moilang","./") { return 1 }
+    if !page("instalacao","Instalação","../") { return 2 }
+    if !page("sintaxe","Sintaxe","../") { return 3 }
+    if !page("recursos","Funcionalidades","../") { return 4 }
+    if !page("praticas","Boas e más práticas","../") { return 5 }
+    if !page("roadmap","Roadmap","../") { return 6 }
+    if !page("pacotes","Pacotes","../") { return 7 }
+    return 0
+}

@@ -1,0 +1,75 @@
+name: MoiDoks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: moidoks-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: moislang/mpkg
+          ref: 048ebbe347d49f4b4b420331d003cb697a9c77cc
+          path: build/mpkg-client
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: moislang/moil
+          ref: a68ed8d3d480866033f53a40757591dce6e1081b
+          path: build/moil
+          sparse-checkout: bootstrap/library
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: moislang/packaging
+          ref: fe08ffbf1ccb19133a573642c2408c3bfab6d6a0
+          path: build/packaging
+          persist-credentials: false
+      - name: Install verified CLI and client launcher
+        run: |
+          mkdir -p build/host/bin
+          (cd build/host/bin && bash ../../packaging/scripts/download.sh compiler 0.1.0-preview.10 linux-x86_64 e6fe73b0f0f00c5ca66ed1e797b3893bd8c3ca0be244937cf6206e5e0f6e3c2f && tar -xzf moil-*.tar.gz)
+          cp build/packaging/mpkg build/host/bin/
+          chmod +x build/host/bin/mpkg
+          echo "$PWD/build/host/bin" >> "$GITHUB_PATH"
+          echo "MOIL_LIBRARY_ROOT=$PWD/build/moil/bootstrap/library" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Compile mpkg
+        working-directory: build/mpkg-client
+        run: |
+          mkdir -p ../host/libexec/mpkg
+          moil build Main.moi -o ../host/libexec/mpkg/mpkg.mlbc
+      - name: Build docs, run mpkg search and check examples
+        run: bash build.sh
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: dist
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

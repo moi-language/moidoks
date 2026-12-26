@@ -1,0 +1,8 @@
+<div class="label">Linguagem</div><h1>Boas e más práticas</h1><p class="lead">Pequenas escolhas de código ajudam a identificar erros e repetir uma compilação em outra máquina.</p>
+<h2>Expresse a intenção</h2><p><b>Evite</b> usar <code>var x = 3</code> como limite fixo de tentativas. O nome omite a finalidade do valor e a variável aceita reatribuições.</p><p><b>Prefira</b> <code>let maxTentativas = 3</code>. Reserve <code>var</code> para o contador que muda a cada tentativa.</p>
+<h2>Propague falhas</h2><p><b>Evite</b> retornar zero em todos os caminhos de <code>main</code>. Uma automação entenderá que o comando funcionou mesmo quando o resultado estiver incorreto.</p><p><b>Prefira</b> verificar o resultado e devolver um código diferente de zero em caso de erro, como no <a href="sintaxe/">exemplo de soma</a>. Teste também entradas vazias e limites.</p>
+<h2>Fixe as dependências</h2><p><b>Evite</b> atualizar todas as dependências a cada execução do CI. Você pode testar versões diferentes das que revisou.</p><p><b>Prefira</b> versionar o arquivo de lock do projeto e conferir o cache em uma segunda etapa.</p>
+<pre data-file="Terminal"><code>mpkg fetch --locked
+mpkg check --locked --offline</code></pre>
+<h2>Separe cálculo e interface</h2><p><b>Evite</b> chamar o console ou abrir arquivos em uma função destinada ao Wasm. <b>Prefira</b> enviar os valores pela interface do navegador e manter o cálculo em Moi.</p>
+<a class="next" href="pacotes/">Buscar pacotes →</a>

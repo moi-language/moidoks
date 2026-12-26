@@ -1,0 +1,61 @@
+package moidoks
+
+// Browser UI. The standalone Wasm ABI passes one scalar at a time.
+// Advance a candidate match at a given offset, folding ASCII identifiers.
+func fold(code: int): int {
+    if code >= 65 && code <= 90 { return code + 32 }
+    return code
+}
+
+public func matchStep(matched: int, candidate: int, query: int): int {
+    if matched < 0 || fold(candidate) != fold(query) { return -1 }
+    return matched + 1
+}
+
+// Rank exact, prefix and substring matches, then preserve catalog order.
+public func rank(offset: int, size: int, length: int): int {
+    if offset < 0 || offset + length > size { return -1 }
+    if offset > 0 { return 2 }
+    if size == length { return 0 }
+    return 1
+}
+
+// Loading, failure, empty registry, no matches, results.
+public func view(loaded: bool, failed: bool, count: int, matches: int): int {
+    if failed { return 1 }
+    if !loaded { return 0 }
+    if count == 0 { return 2 }
+    if matches == 0 { return 3 }
+    return 4
+}
+
+public func visibleCount(matches: int, pages: int): int {
+    if matches < 1 || pages < 1 { return 0 }
+    if matches < pages * 12 { return matches }
+    return pages * 12
+}
+
+// Project the three package layers and the orbiting modules onto a 480 x 350 canvas.
+public func moduleX(index: int): int {
+    if index == 3 { return 65 }
+    if index == 4 { return 395 }
+    if index == 5 { return 417 }
+    return 236
+}
+
+public func moduleY(index: int, expanded: bool): int {
+    if index == 3 { return 144 }
+    if index == 4 { return 70 }
+    if index == 5 { return 229 }
+    var gap = 51
+    if expanded { gap = 73 }
+    return 161 + (1 - index) * gap
+}
+
+func main(): int {
+    if matchStep(0, 77, 109) != 1 || matchStep(0, 77, 110) >= 0 { return 1 }
+    if rank(0, 4, 4) != 0 || rank(1, 2, 2) != -1 { return 2 }
+    if view(true, false, 3, 0) != 3 || visibleCount(13, 1) != 12 { return 3 }
+    if moduleY(2, true) >= moduleY(2, false) { return 4 }
+    return 0
+}

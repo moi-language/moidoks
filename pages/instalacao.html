@@ -1,0 +1,15 @@
+<div class="label">Primeiros passos</div><h1>Instalação</h1>
+<p class="lead">O SDK reúne o compilador, a biblioteca padrão e o gerenciador de pacotes.</p>
+<h2>Configure o terminal</h2>
+<p>Consulte o <a href="https://github.com/moislang/packaging/blob/main/sdk.md">guia de distribuição</a> e escolha o SDK para o seu sistema e arquitetura. Confira o checksum, extraia o arquivo completo e abra o terminal na pasta que contém o diretório <code>moi</code>.</p>
+<pre data-file="Linux e macOS"><code>export PATH="$PWD/moi/bin:$PATH"</code></pre>
+<pre data-file="Windows · PowerShell"><code>$env:Path = (Resolve-Path .\moi\bin).Path + ";" + $env:Path</code></pre>
+<p>Esses comandos valem para a sessão aberta. Mantenha os demais diretórios do SDK ao lado de <code>bin</code> para que as ferramentas encontrem a biblioteca padrão.</p>
+<h2>Crie um projeto</h2>
+<pre data-file="Terminal"><code>moil --version
+mpkg new exemplo
+cd exemplo
+mpkg check
+mpkg run</code></pre>
+<p>Em uma pasta de projeto existente, use <code>mpkg init</code>. Se o terminal não reconhecer um comando, confira se instalou o SDK completo e se a pasta <code>moi/bin</code> está no PATH.</p>
+<a class="next" href="sintaxe/">Explorar a sintaxe →</a>
