@@ -168,3 +168,30 @@ if ($("#project")) {
   };
   value.oninput();
 }
+
+if(current) {
+  const pre=$("article pre");
+  const code=pre.querySelector("code").textContent.split("\n");
+  const steps=[];
+  for(const [number,line] of code.entries()){
+    const names=line.replace(/"[^"]*"/g,"").split(/[^a-zA-Z0-9_]+/);
+    const keys=[...new Set(names.filter(name=>Object.hasOwn(data.terms,name)))];
+    if(keys.length) steps.push({number,line,keys});
+  }
+  const walk=element("details","");
+  walk.className="walk";
+  const panel=element("div","");
+  panel.setAttribute("aria-live","polite");
+  walk.append(element("summary",u.walk),panel);
+  stepper(walk,()=>steps.length-1,i=>{
+    const {number,line,keys}=steps[i];
+    panel.replaceChildren(element("h3",u.line+" "+(number+1)),element("samp",line.trim()));
+    for(const key of keys) {
+      const p=element("p","");
+      p.append(element("code",key)," ",data.terms[key]);
+      panel.append(p);
+    }
+  });
+  pre.before(element("p",u.goal));
+  pre.after(walk);
+}

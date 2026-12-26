@@ -64,3 +64,6 @@ minute|min de leitura|min read|min de lectura|min de lecture|Min. Lesezeit|分�
 resume|Continuar|Resume|Continuar|Reprendre|Fortsetzen|続きを読む
 font|Tamanho do texto|Text size|Tamaño del texto|Taille du texte|Schriftgröße|文字サイズ
 guide|Guia de publicação|Publishing guide|Guía de publicación|Guide de publication|Veröffentlichung|公開ガイド
+walk|Ler por instrução|Read by instruction|Leer por instrucción|Lire par instruction|Anweisungen erkunden|命令ごとに読む
+line|Linha|Line|Línea|Ligne|Zeile|行
+goal|Antes de executar, preveja a saída. Compare sua previsão com o resultado abaixo.|Predict the output before running. Compare your prediction with the result below.|Predice la salida antes de ejecutar y compárala con el resultado.|Prévoyez la sortie avant l’exécution et comparez votre réponse au résultat.|Sage vor dem Ausführen die Ausgabe voraus und vergleiche sie mit dem Ergebnis.|実行前に出力を予測し、下の結果と比べてみましょう。

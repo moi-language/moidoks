@@ -40,6 +40,9 @@ try {
     await check();
     await page.screenshot({ path: "build/layout/home-" + width + ".png" });
     await page.locator(".primary").click();
+    await page.locator(".walk summary").click();
+    await page.locator(".walk button").nth(1).click();
+    await page.locator(".walk samp").filter({hasText:/import/}).waitFor();
     await page.locator("#read").click();
     await page.locator("#star").click();
     await page.locator("#locale").selectOption("ja");

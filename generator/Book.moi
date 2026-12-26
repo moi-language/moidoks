@@ -76,6 +76,8 @@ func lesson(u: string[], f: string[]): string {
 
 func main(): int {
     let lang = Runtime.environment("EDITION")
+    var htmlLang = lang
+    if lang == "pt-br" { htmlLang = "pt-BR" }
     let base = "build/" + lang + "/"
     let target = "dist/" + lang + "/"
     let u = lines(base+"ui")
@@ -127,7 +129,7 @@ func main(): int {
             if i == 83 { path = "referencia/" title = u[59] }
             body = "<h1>" + title + "</h1>" + bytesText(Runtime.readBytes(base+"${i}"))
         }
-        let doc = "<!doctype html><html lang=\"" + u[66] + "\"><head><meta charset=utf-8><base href=\"" + root + "\"><title>" + title + " · MoiDoks</title>" + top + sidebar + "<article>" + body + end
+        let doc = "<!doctype html><html lang=\"" + htmlLang + "\"><head><meta charset=utf-8><base href=\"" + root + "\"><title>" + title + " · MoiDoks</title>" + top + sidebar + "<article>" + body + end
         if !Runtime.writeText(target + path + "index.html",doc) { return 3 }
         i = i + 1
     }

@@ -20,6 +20,7 @@ const negative = spawnSync("moil", ["check","examples/errors/Missing.moi"],{enco
 assert.equal(negative.status !== 0 && /MOISL4012/.test(negative.stdout + negative.stderr), true);
 run("examples/errors/Fixed.moi");
 const glossary = read("translations/terms.txt").split("\n").map(line=>line.split("|"));
+for (const term of glossary) assert(term.length===7 && term.every(t=>t.trim()),term[0]);
 const cli = read("projects/Progress.moi").replace("// @progress",read("examples/C80.moi").split("func main")[0].split("package lesson")[1].trim());
 put("build/Progress.moi",cli);
 assert.equal(run("build/Progress.moi",["done","done","todo"]),"66%");
@@ -65,7 +66,7 @@ for (const [col, lang] of locales.entries()) {
   const title = id => inline(lessons[Number(id)-1].table[0][col]);
   for (const part of ["","pacotes","roadmap","referencia"]) dir(dist+part);
   dir(build);
-  lines(build+"ui", [...Object.values(u),lang==="pt-br"?"pt-BR":lang]);
+  lines(build+"ui", rows.map(r=>r[col+1]));
   lines(build+"titles", [u.title,...ids.map(title)]);
   lines(build+"paths", [path(""), ...ids.map(href)]);
   const link = (url,label) => '<a href="'+url+'">'+label+'</a>';
@@ -81,7 +82,7 @@ ${select("locale",u.language,locales.map((l,i)=>[l,names[i]]))}
 <div class="tools"><a id="home" href="${lang}/">${u.book}</a><progress value="0" max="80"></progress><small id="progress"></small>
 <button id="star" aria-label="${u.saved}" aria-pressed="false">☆</button>
 <button id="smaller" aria-label="${u.font} −">A−</button><button id="larger" aria-label="${u.font} +">A+</button>
-<button id="focus" aria-label="${u.focus}" title="${u.focus}" aria-pressed="false">⛶</button>
+<button id="focus" aria-label="${u.focus}" title="${u.focus}" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>
 ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}</div><main>`);
   put(build+"81",`<p class="lead">${u.install}</p>
 <label class="packageSearch"><input type="search" id="query" maxlength="128" placeholder="${u.find}" aria-label="${u.find}"></label>
@@ -114,7 +115,7 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
     lines(build+n,[id,minutes,...fields,code,output,extra || " "]);
     index.push([id,body[0],body.join(" ")+" "+read("examples/C"+id+".moi")]);
   }
-  put(dist+"reader-data.js","export default "+JSON.stringify({u,index})+";\n");
+  put(dist+"reader-data.js","export default "+JSON.stringify({u,index,terms:Object.fromEntries(glossary.map(t=>[t[0],t[col+1]]))})+";\n");
   execFileSync("moil",["build/book.mlbc","run"],{env:{...process.env,EDITION:lang},stdio:"inherit"});
   console.log(lang, "80 chapters rendered");
 }
