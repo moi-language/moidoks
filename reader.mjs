@@ -126,6 +126,8 @@ find.oninput=find.onfocus=()=>{
   for(const [id,title] of matches) results.append(anchor(path(id),id+" · "+title));
   if(!results.children.length) results.textContent=u.no;
 };
+// Input can arrive while the edition data is loading.
+if(find.value) find.oninput();
 find.onkeydown=e=>{
   if(e.key==="Enter"&&!results.hidden) results.querySelector("a")?.click();
 };

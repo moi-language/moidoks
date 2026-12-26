@@ -43,6 +43,19 @@ const scenarios = read("translations/scenarios.txt").split("\n").map(line=>{
   assert.equal(output,expected[name],file);
   return {first,group,id,labels,file,code:source("examples/"+file),output:escape(output),args};
 });
+function invoiceProject() {
+  const root="examples/C34/";
+  const files=["moislang.properties","pricing/Invoice.moi","Main.moi"];
+  const tree="C34/\n├── moislang.properties\n├── Main.moi\n└── pricing/\n    └── Invoice.moi";
+  const block=(name,text)=>'<pre data-file="'+name+'"><code>'+escape(text)+'</code></pre>';
+  const code=block("C34/",tree)+files.map(name=>block(name,read(root+name))).join("");
+  const args={cwd:root,encoding:"utf8",timeout:60000};
+  execFileSync("moil",["check","Main.moi"],args);
+  const output=execFileSync("moil",["run","Main.moi"],args).trim();
+  assert.equal(output,"750");
+  return {code,output,searchText:files.map(name=>read(root+name)).join("\n")};
+}
+
 const lessons = ids.map(id => {
   const file = "book/" + id + ".txt";
   const table = read(file).split("\n").map(line => line.split("|"));
@@ -56,6 +69,7 @@ const lessons = ids.map(id => {
       assert(parts.every(p=>p.trim()),file);
     }
   });
+  if(id==="34") return {id,table,...invoiceProject()};
   const path = "examples/C" + id + ".moi";
   console.log("Checking",path);
   const output = run(path);
@@ -121,7 +135,7 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
   const links = lessons.filter(row=>row.api).map(({id,api})=>'<p>'+link(href(id),title(id))+' · <code>'+api.type+'</code></p>').join("");
   put(build+"83",'<h2 id="library">'+u.v5+'</h2><p>'+u.visibility+'</p><label class="packageSearch"><input type="search" id="apiSearch" placeholder="'+u.apiSearch+'" aria-label="'+u.apiSearch+'"></label><p id="apiCount" role="status"></p><div id="apiIndex"></div><h2>'+u.integration+'</h2>'+links+'<h2>'+u.ref+'</h2>'+glossary.map(t=>"<p><code>"+t[0]+"</code> · "+t[col+1]+"</p>").join("")+'<p>'+u.note+'</p>'+[["moil check · run · build","76"],["mpkg new · add · search","70"],["class · struct","25"],["interface","29"],["T · T[]","32"],["package · import","34"],["MOISL4012","44"],["moil test","60"],["--wasm","77"]].map(([term,id])=>'<p>'+link(href(id),title(id))+' <code>'+term+'</code></p>').join(""));
   const index = [];
-  for (const { id,table,code,output,api } of lessons) {
+  for (const { id,table,code,output,api,searchText } of lessons) {
     const n=Number(id), body=table.map(row=>row[col]);
     if (api) {
       dir("dist/"+href(id));
@@ -140,7 +154,7 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
     if ([29,44].includes(n)) extra += '<h2 id="diagnostic">'+u.diagnostic+'</h2>'+diag+'<p>'+u.diagnose+'</p>'+fix;
     if (n===77) extra += '<section id="lab"><h2>'+u.lab+'</h2><p>'+u.trace+'</p><label>'+u.limit+' <input id="limit" type="range" min="0" max="50" value="6"><output id="n">6</output></label><p id="sum" aria-live="polite"></p></section>';
     const terms = glossary.filter(t=>code.split(/[^A-Za-z0-9_]+/).includes(t[0]));
-    extra += '<details class="terms"><summary>'+u.ref+' · C'+id+'.moi</summary>'+terms.map(t=>'<p><code>'+t[0]+'</code> '+t[col+1]+'</p>').join("")+'</details>';
+    extra += '<details class="terms"><summary>'+u.ref+' · '+(n===34?'Main.moi':'C'+id+'.moi')+'</summary>'+terms.map(t=>'<p><code>'+t[0]+'</code> '+t[col+1]+'</p>').join("")+'</details>';
     if (n===78 || n===80) {
       const func = n===78 ? "position" : "progress";
       const params = n===78 ? "3, 4" : "2, 3";
@@ -151,7 +165,7 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
     }
     if (n===74) extra += '<p>'+link("https://github.com/moislang/registry/blob/main/PUBLISHING.md",u.guide+" ↗")+'</p>';
     lines(build+n,[id,minutes,...fields,code,output,extra || " "]);
-    index.push([id,body[0],body.join(" ")+" "+read("examples/C"+id+".moi")]);
+    index.push([id,body[0],body.join(" ")+" "+(searchText ?? read("examples/C"+id+".moi"))]);
   }
   for(const {id,group,labels,file} of scenarios) index[Number(id)-1][2] += " "+u[group]+" "+labels[col]+" "+read("examples/"+file);
   const examples = {};

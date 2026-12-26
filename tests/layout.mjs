@@ -103,9 +103,14 @@ try {
     await page.locator("#apiIndex .apiType:visible > summary").filter({hasText:"TransactionExecutor"}).click();
     await page.locator("#apiIndex pre:visible").filter({hasText:"queryBatch"}).waitFor();
     await check();
-    await page.goto(base+"pt-br/");
-    await check();
+    // Type while the reader data is still loading.
+    let resume;
+    const ready=new Promise(resolve=>{resume=resolve;});
+    await page.route("**/pt-br/reader-data.js?*",async route=>{await ready; await route.fallback();},{times:1});
+    await page.goto(base+"pt-br/",{waitUntil:"commit"});
     await page.locator("#find").fill("mpkg");
+    resume();
+    await check();
     await page.locator("#suggest a").first().click();
     await page.locator("#query").fill("MATH");
     await page.getByText("demo.math", {exact:true}).waitFor();
