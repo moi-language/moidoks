@@ -64,8 +64,22 @@ try {
     await page.locator("#api").waitFor();
     await check();
     await page.goto(base+"de/reference/");
+    const tree=page.locator("#apiIndex");
+    const cli=tree.locator('summary[title="moilang.library.cli"]');
+    await cli.waitFor();
+    assert(await tree.evaluate(node=>node.scrollHeight===node.clientHeight && node.clientHeight>innerHeight));
+    await page.locator(".packageTools button").last().click();
+    assert.equal(await tree.locator(".apiType:visible").count(),0);
+    await cli.click();
+    const args=tree.locator('summary[title="moilang.library.cli.Arguments"]');
+    await args.click();
+    await tree.locator(".typeIntro:visible + pre").waitFor();
+    assert.match(await tree.locator(".typeIntro:visible").innerText(),/Last occurrence wins/);
+    await check();
+    await page.locator("#apiSearch").fill("no-such-package-xyz");
+    assert.equal(await tree.locator("summary:visible").count(),0);
     await page.locator("#apiSearch").fill("strict weak ordering");
-    const ordering=page.locator("#apiIndex details:visible").filter({hasText:"algorithms.ordering.Ordering"});
+    const ordering=tree.locator('.apiType:has(> summary[title="moilang.library.algorithms.ordering.Ordering"])');
     await ordering.locator("summary").click();
     const assets=await page.evaluate(()=>performance.getEntriesByType("resource").map(entry=>entry.name));
     const revision=new URL(assets.find(url=>url.includes("/reader.mjs"))).search;
@@ -80,8 +94,13 @@ try {
       assert.equal(new Set(colors).size,3);
       await check();
     }
+    await page.locator("#apiSearch").fill("");
+    await args.waitFor();
+    assert.equal(await ordering.isVisible(),false);
+    await page.locator(".packageTools button").first().click();
+    await ordering.waitFor();
     await page.locator("#apiSearch").fill("queryBatch");
-    await page.locator("#apiIndex details:visible summary").filter({hasText:"TransactionExecutor"}).click();
+    await page.locator("#apiIndex .apiType:visible > summary").filter({hasText:"TransactionExecutor"}).click();
     await page.locator("#apiIndex pre:visible").filter({hasText:"queryBatch"}).waitFor();
     await check();
     await page.goto(base+"pt-br/");

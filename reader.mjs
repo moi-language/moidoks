@@ -187,10 +187,12 @@ if ($("#apiSearch")) {
     code.dataset.file="API";
     code.append(element("code","import "+module+"\n\n"+[header,...members.map(m=>m.signature)].join("\n")));
     formatCode(code);
-    item.append(code,anchor(source,"GitHub ↗"));
+    const intro=element("div","");
+    intro.className="typeIntro";
+    intro.append(element("strong",header),description(doc));
+    item.append(intro,code,anchor(source,"GitHub ↗"));
     const example=data.examples[module];
     if(example) item.append(anchor(path(example[0])+"#scenario",example[1]+" →"));
-    if(doc) item.append(description(doc));
     for(const {signature,doc,note,number} of members) {
       const method=signature.match(/\b(?:method (\w+)|constructor)(?:<[^()]*>)?\((.*)\)(?:: (.+))?$/);
       if(!method && !doc) continue;
@@ -234,23 +236,78 @@ if ($("#apiSearch")) {
     text.className="apiDoc";
     return text;
   }
+  const toolbar=element("div","");
+  toolbar.className="packageTools";
+  toolbar.append(element("code","moilang.library"));
+  container.before(toolbar);
+  const folders=new Map();
+  function folder(parent,key,name) {
+    if(!folders.has(key)) {
+      const item=element("details","");
+      item.className="packageFolder";
+      item.open=true;
+      const summary=element("summary",name);
+      summary.title="moilang.library."+key;
+      const badge=element("small","");
+      summary.append(badge);
+      item.append(summary);
+      parent.append(item);
+      folders.set(key,{item,badge,count:0});
+    }
+    return folders.get(key);
+  }
   const entries=types.map(type=>{
     const {module,header,doc,members}=type;
+    const parts=module.slice("moilang.library.".length).split(".");
+    const name=parts.pop();
+    let parent=container;
+    const ancestors=parts.map((part,i)=>{
+      const group=folder(parent,parts.slice(0,i+1).join("."),part);
+      parent=group.item;
+      return group;
+    });
     const item=element("details","");
-    item.append(element("summary",module.slice("moilang.library.".length)));
+    item.className="apiType";
+    const summary=element("summary",name);
+    summary.title=module;
+    summary.append(element("small",header.replace(/^public /,"").split(" ")[0]));
+    item.append(summary);
     item.addEventListener("toggle",()=>{
       if(item.open && item.childElementCount===1) renderType(item,type);
     });
-    container.append(item);
-    return {item,keys:fold([module,header,doc,...members.flatMap(m=>[m.signature,m.doc,m.note])].join(" "))};
+    parent.append(item);
+    const keys=fold([module,header,doc,...members.flatMap(m=>[m.signature,m.doc,m.note])].join(" "));
+    return {item,keys,ancestors};
   });
+  for(const [label,open] of [[u.expandPackages,true],[u.collapsePackages,false]]) {
+    const button=element("button",label);
+    button.type="button";
+    button.onclick=()=>{
+      for(const {item} of folders.values()) if(!item.hidden) item.open=open;
+    };
+    toolbar.append(button);
+  }
+  let filtering=false;
   input.oninput=()=>{
     const query=fold(input.value.trim());
     let count=0;
-    for(const {item,keys} of entries) {
-      item.hidden=!keys.includes(query);
-      if(!item.hidden) count++;
+    for(const group of folders.values()) {
+      group.count=0;
+      if(query && !filtering) group.wasOpen=group.item.open;
     }
+    for(const {item,keys,ancestors} of entries) {
+      item.hidden=!keys.includes(query);
+      if(item.hidden) continue;
+      count++;
+      for(const group of ancestors) group.count++;
+    }
+    for(const group of folders.values()) {
+      group.badge.textContent=group.count;
+      group.item.hidden=!group.count;
+      if(query) group.item.open=!!group.count;
+      else if(filtering) group.item.open=group.wasOpen;
+    }
+    filtering=!!query;
     $("#apiCount").textContent=count ? u.v5+" · "+count+" / "+entries.length : u.no;
   };
   input.oninput();

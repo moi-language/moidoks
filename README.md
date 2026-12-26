@@ -12,7 +12,7 @@ O gerador Book.moi escreve o sumário, os capítulos, as práticas, os exercíci
 
 Nos capítulos 01 a 23, a primeira linha identifica módulo, teste, método e intervalo de linhas do exemplo. As duas seguintes contêm título e contrato nas seis línguas. O gerador extrai assinaturas públicas e exemplos da revisão fixada em `moil.revision`. Confira os intervalos ao atualizar essa revisão.
 
-A referência usa os comentários `///` adjacentes aos tipos e membros públicos. A busca inclui esses textos. Cada método remete à linha da declaração na revisão fixada.
+A referência usa os comentários `///` adjacentes aos tipos e membros públicos. Para os tipos, também são aceitos comentários `//` imediatamente acima da declaração. Na ausência de comentários, use `generator/type-docs.json` com o nome qualificado sem o prefixo `moilang.library.`. A busca inclui esses textos e expande os pacotes que contêm resultados. Limpar a busca restaura as pastas abertas anteriormente. Cada método remete à linha da declaração na revisão fixada.
 
 Cada linha de `translations/scenarios.txt` indica o início da seção, a chave de tradução, o capítulo de destino, o nome do programa em `examples/` e os títulos nos seis idiomas. Use `-` no primeiro campo para um exemplo adicional sem abrir outra seção. Registre a saída esperada em `generator/prepare.mjs`. O gerador executa os programas e compara a saída antes de publicar os links.
 
