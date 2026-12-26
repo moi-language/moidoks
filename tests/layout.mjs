@@ -24,7 +24,7 @@ try {
     page.on("pageerror", e => errors.push(e.message));
     page.setDefaultTimeout(6000);
     await page.route("**/*", async route => {
-      const url = route.request().url();
+      const url = route.request().url().split("?")[0];
       if (!url.startsWith(base)) return route.abort();
       const path = url.slice(base.length) + (url.endsWith("/") ? "index.html" : "");
       if (!/^[a-z0-9.\/-]+$/.test(path) || path.includes("..")) return route.abort();
@@ -67,6 +67,11 @@ try {
     await page.locator("#apiSearch").fill("strict weak ordering");
     const ordering=page.locator("#apiIndex details:visible").filter({hasText:"algorithms.ordering.Ordering"});
     await ordering.locator("summary").click();
+    const assets=await page.evaluate(()=>performance.getEntriesByType("resource").map(entry=>entry.name));
+    const revision=new URL(assets.find(url=>url.includes("/reader.mjs"))).search;
+    assert.match(revision,/^\?v=(?:[a-f0-9]{40}|local)$/);
+    for(const file of ["browser.mjs","reader-data.js","library.js","reader.css"])
+      assert(assets.some(url=>url.endsWith("/"+file+revision)),file);
     await ordering.locator("pre .call").filter({hasText:"lowerBound"}).waitFor();
     await ordering.locator(".member").filter({hasText:"input remains untouched"}).waitFor();
     for(const theme of ["light","dark"]) {

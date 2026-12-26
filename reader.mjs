@@ -1,4 +1,6 @@
-import { data, lang, moduleFor, element, formatCode, highlight } from "./browser.mjs";
+// Keep dependent modules on the same cache key as the page entry point.
+const version = new URL(import.meta.url).search;
+const { data, lang, moduleFor, element, formatCode, highlight } = await import("./browser.mjs"+version);
 const {u,index} = data;
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
@@ -178,7 +180,7 @@ if ($("#project")) {
 }
 
 if ($("#apiSearch")) {
-  const {default:types}=await import("./library.js");
+  const {default:types}=await import("./library.js"+version);
   const input=$("#apiSearch"), container=$("#apiIndex");
   function renderType(item,{module,header,doc,members,source}) {
     const code=element("pre","");
