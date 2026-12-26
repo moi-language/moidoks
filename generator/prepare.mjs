@@ -8,6 +8,8 @@ const read = file => readFileSync(file, "utf8").replaceAll("\r", "").trim();
 const put = (path, text) => writeFileSync(path, text);
 const lines = (path, fields) => put(path, fields.join("\n") + "\n");
 const dir = path => mkdirSync(path, {recursive:true});
+const revision = process.env.GITHUB_SHA || "local";
+assert(/^(?:[a-f0-9]{40}|local)$/.test(revision));
 const locales = ["pt-br","en","es","fr","de","ja"];
 const names = ["Português","English","Español","Français","Deutsch","日本語"];
 const rows = read("translations/ui.txt").split("\n").map(line => line.split("|"));
@@ -99,8 +101,8 @@ for (const [col, lang] of locales.entries()) {
   lines(build+"groups",groups);
   const select = (id,label,items) => '<select id="'+id+'" aria-label="'+label+'">'+items.map(([key,value])=>'<option value="'+key+'">'+value+'</option>').join("")+'</select>';
   put(build+"header",`<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="reader.css">
-<script type="module" src="reader.mjs"></script></head><body class="edition">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="reader.css?v=${revision}">
+<script type="module" src="reader.mjs?v=${revision}"></script></head><body class="edition">
 <header><div class="bar"><a class="brand" href="${lang}/"><img src="mark.svg" width="34" height="32" alt="">MoiDoks</a>
 <nav>${link(path(""),u.book)}${link(path("reference/"),u.ref)}${link(path("packages/"),u.packages)}${link(path("roadmap/"),u.roadmap)}</nav>
 <div class="lookup"><label><input type="search" id="find" aria-label="${u.search}" placeholder="${u.search}" autocomplete="off"><kbd>/</kbd></label><div id="suggest" hidden></div></div>

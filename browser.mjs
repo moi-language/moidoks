@@ -1,5 +1,5 @@
 const lang = document.documentElement.lang.toLowerCase();
-const data = (await import("./"+lang+"/reader-data.js")).default;
+const data = (await import("./"+lang+"/reader-data.js"+new URL(import.meta.url).search)).default;
 const u = data?.u;
 import { parse, lookup } from "./search.mjs";
 const $ = selector => document.querySelector(selector);

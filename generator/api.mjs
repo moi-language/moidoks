@@ -124,7 +124,8 @@ export function writeIndex() {
     const module="moilang.library."+path.slice(0,-4).replaceAll("/",".");
     const api=[header,...members.map(m=>m.signature)].join("\n");
     assert(!/\bprivate\b|\bRuntime\.|\bvmSocket/.test(api),path);
-    result.push({module,header,doc:documentation(lines,start),members,source:origin+"library/"+path+"#L"+(start+1)});
+    // Cached readers consume api directly until their scripts expire.
+    result.push({module,api,header,doc:documentation(lines,start),members,source:origin+"library/"+path+"#L"+(start+1)});
   }
   assert(result.length>0);
   writeFileSync("dist/library.js","export default "+JSON.stringify(result)+";\n");

@@ -9,7 +9,8 @@ assert.match(ordering.doc,/Strict weak ordering/);
 assert(ordering.members.every(m=>m.doc || m.note));
 assert(!ordering.members.some(m=>m.signature.includes("method bound(")));
 assert.match(ordering.members.find(m=>m.signature.includes(" sorted(")).doc,/input remains untouched/);
-for(const {members} of types) {
+for(const {api,header,members} of types) {
+  assert.equal(api,[header,...members.map(m=>m.signature)].join("\n"),"Cached reader contract");
   for(const {signature,number} of members) {
     assert(number>0 && !signature.includes("private "));
   }
@@ -30,7 +31,7 @@ for (const locale of ["pt-br","en","es","fr","de","ja"]) {
       for(const [,url] of scenarios) assert(read("dist/"+url+"index.html").includes('id="scenario"'),url);
     }
     for(const a of html.matchAll(/(?:href|src)="([^"]+)"/g)){
-      const target=a[1].split("#")[0];
+      const target=a[1].split(/[?#]/)[0];
       if(target.startsWith("https:")||target.startsWith("../")) continue;
       assert(!/\.ya?ml$/.test(target));
       assert(existsSync(resolve("dist",target+(target.endsWith("/")?"index.html":""))),target);
