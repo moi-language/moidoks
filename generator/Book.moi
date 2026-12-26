@@ -40,8 +40,13 @@ func section(id: string, title: string): string {
 func lesson(u: string[], f: string[]): string {
     var text = "<div class=label>" + u[16] + " " + f[0] + " / 80 · " + f[1] + " " + u[62] + "</div>"
     text = text + "<h1>" + f[2] + "</h1><p class=lead>" + f[3] + "</p>"
-    text = text + section("example",u[17]) + block("C" + f[0] + ".moi",f[20])
-    text = text + block("Terminal","moil check C" + f[0] + ".moi&#10;moil run C" + f[0] + ".moi") + "<samp>" + f[21] + "</samp>"
+    text = text + section("example",u[17])
+    var entry = "C" + f[0] + ".moi"
+    if f[0] == "34" {
+        entry = "Main.moi"
+        text = text + f[20]
+    } else { text = text + block(entry,f[20]) }
+    text = text + block("Terminal","moil check " + entry + "&#10;moil run " + entry) + "<samp>" + f[21] + "</samp>"
     text = text + section("steps",u[18]) + "<ol class=steps>"
     var i = 4
     while i < 7 {

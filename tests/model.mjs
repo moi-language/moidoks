@@ -1,7 +1,7 @@
 // Exercises in volumes III and IV. The middle exercise restores a line in
 // the published example. Extra checks below cover predictions and variants.
 import { strict as assert } from "node:assert";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 const probes = {
@@ -36,7 +36,7 @@ const probes = {
   33: `let three = Cell<int>(3)
     if three.read() != 3 { return 11 }
     if doubled(Cell<int>(-4)) != -8 { return 12 }`,
-  34: `if path != "notes.moi" { return 11 }`,
+  34: "if cents != 750 { return 11 }",
   35: `if first != 0 { return 11 }
     let again = Board()
     again.add()
@@ -70,7 +70,7 @@ const probes = {
 mkdirSync("build/model", { recursive: true });
 
 function check(id, source, expected = 0, diagnostic = null) {
-  const path = "build/model/C" + id + ".moi";
+  const path = id===34 ? "build/model/C34/Main.moi" : "build/model/C" + id + ".moi";
   writeFileSync(path, source);
   const run = spawnSync("moil", [diagnostic ? "check" : "run", path], { encoding: "utf8", timeout: 30000 });
   if (run.error) throw run.error;
@@ -83,7 +83,8 @@ function check(id, source, expected = 0, diagnostic = null) {
 }
 
 for (let id = 24; id <= 45; id++) {
-  const source = readFileSync("examples/C" + id + ".moi", "utf8").replaceAll("\r", "");
+  if(id===34) cpSync("examples/C34","build/model/C34",{recursive:true});
+  const source = readFileSync(id===34 ? "examples/C34/Main.moi" : "examples/C" + id + ".moi", "utf8").replaceAll("\r", "");
   const lines = readFileSync("book/" + id + ".txt", "utf8").trim().split(/\r?\n/);
   for (const exercise of lines[8].split("|")) {
     const correction = exercise.split("~")[2].split("`")[1];
@@ -96,8 +97,9 @@ for (let id = 24; id <= 45; id++) {
   if (id === 29) extended = extended.replace("func main()", "class Boundary : Meter { public method read(): int { return 7 } }\n\nfunc main()");
   const output = check(id, extended);
   if (id === 34) {
-    assert.equal(output, "notes.moi");
-    assert.equal(check("34b", source.replace("notes.moi", "tasks.moi")), "tasks.moi");
+    assert.equal(output, "750");
+    assert.equal(check(34,source.replace("250, 3","250, 4")),"1000");
+    check(34,source.replace("shop.pricing.Invoice","shop.Invoice"),1,/shop\.Invoice/);
   }
   if (id === 39) check("39b", source.replace("return 0", "return source.len()"), 1, /MOISL5001|MOISL0240/);
   if (id === 44) {

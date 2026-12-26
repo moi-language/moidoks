@@ -1,0 +1,7 @@
+package shop.pricing
+
+public class Invoice {
+    public static method total(unitCents: int, quantity: int): int {
+        return unitCents * quantity
+    }
+}

@@ -50,7 +50,11 @@ for (const locale of ["pt-br","en","es","fr","de","ja"]) {
       assert.equal((html.match(/class=challenge/g)||[]).length,3,file);
       assert.equal((html.match(/class=pair/g)||[]).length,2,file);
       assert(html.includes("<ol class=steps>") && html.includes('class="terms"'),file);
-      assert(html.includes("C"+path.split("/")[1]+".moi"),file);
+      if(id==="34") {
+        for(const value of ["root.package=shop","pricing/Invoice.moi","package shop.pricing","import shop.pricing.Invoice","moil check Main.moi","moil run Main.moi","<samp>750</samp>"])
+          assert(html.includes(value),file+" "+value);
+        assert(!html.includes("notes.moi"),file);
+      } else assert(html.includes("C"+id+".moi"),file);
     }
   }
 }
