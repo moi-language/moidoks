@@ -162,6 +162,11 @@ function illustrate(wasm) {
   <g data-part="5" color="#ffe4b1"><use href="#cube" transform="scale(.65)"/></g>
   <path stroke="#ffab61" d="M114 54h20m-10-10v20M357 287h16m-8-8v16M404 170h13m-6-7v14"/>
   </svg>`;
+  // With a <base> element, an unqualified fragment points to the site root.
+  for (const part of art.querySelectorAll("use")) {
+    part.setAttribute("href",location.pathname + location.search + part.getAttribute("href"));
+  }
+  art.querySelector("[fill^='url']").setAttribute("fill","url("+location.pathname+location.search+"#top)");
   const draw = open => art.querySelectorAll("[data-part]").forEach((part, i) =>
     part.setAttribute("transform", "translate(" + wasm.moduleX(i) + " " + wasm.moduleY(i, open) + ")"));
   draw(false);
