@@ -7,11 +7,14 @@ const revision = read("moil.revision").trim();
 assert.match(revision,/^[a-f0-9]{40}$/);
 const origin = "https://github.com/moislang/moil/blob/"+revision+"/bootstrap/";
 
-// Only adjacent MoiDoks comments belong to a declaration.
-function documentation(lines,index) {
+const typeDocs = JSON.parse(read("generator/type-docs.json"));
+
+// Some library types still use adjacent // comments. Members require ///.
+function documentation(lines,index,isType=false) {
   const parts=[];
-  while(index>0 && /^\s*\/\/\//.test(lines[index-1]))
-    parts.unshift(lines[--index].trim().slice(3).trim());
+  const marker=isType ? /^\/\/\/?/ : /^\s*\/\/\//;
+  while(index>0 && marker.test(lines[index-1]))
+    parts.unshift(lines[--index].replace(marker,"").trim());
   return parts.join("\n");
 }
 
@@ -122,10 +125,12 @@ export function writeIndex() {
       }
     }
     const module="moilang.library."+path.slice(0,-4).replaceAll("/",".");
+    // Cached readers consume api directly until their scripts expire.
     const api=[header,...members.map(m=>m.signature)].join("\n");
     assert(!/\bprivate\b|\bRuntime\.|\bvmSocket/.test(api),path);
-    // Cached readers consume api directly until their scripts expire.
-    result.push({module,api,header,doc:documentation(lines,start),members,source:origin+"library/"+path+"#L"+(start+1)});
+    const doc=documentation(lines,start,true) || typeDocs[module.slice("moilang.library.".length)];
+    assert(doc, "Missing type documentation for "+module);
+    result.push({module,api,header,doc,members,source:origin+"library/"+path+"#L"+(start+1)});
   }
   assert(result.length>0);
   writeFileSync("dist/library.js","export default "+JSON.stringify(result)+";\n");

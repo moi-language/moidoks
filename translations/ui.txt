@@ -75,3 +75,5 @@ parallel|Paralelismo|Parallelism|Paralelismo|Parallélisme|Parallelität|並列�
 returns|Retorno|Returns|Devuelve|Retour|Rückgabe|戻り値
 parameters|Parâmetros|Parameters|Parámetros|Paramètres|Parameter|引数
 modules|Pacotes e projetos|Packages and projects|Paquetes y proyectos|Paquets et projets|Pakete und Projekte|パッケージとプロジェクト
+expandPackages|Expandir pastas|Expand folders|Expandir carpetas|Développer les dossiers|Ordner aufklappen|フォルダーを展開
+collapsePackages|Recolher pastas|Collapse folders|Contraer carpetas|Réduire les dossiers|Ordner zuklappen|フォルダーを折りたたむ

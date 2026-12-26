@@ -9,7 +9,8 @@ assert.match(ordering.doc,/Strict weak ordering/);
 assert(ordering.members.every(m=>m.doc || m.note));
 assert(!ordering.members.some(m=>m.signature.includes("method bound(")));
 assert.match(ordering.members.find(m=>m.signature.includes(" sorted(")).doc,/input remains untouched/);
-for(const {api,header,members} of types) {
+for(const {module,api,header,members,doc} of types) {
+  assert(doc.trim(),module);
   assert.equal(api,[header,...members.map(m=>m.signature)].join("\n"),"Cached reader contract");
   for(const {signature,number} of members) {
     assert(number>0 && !signature.includes("private "));
