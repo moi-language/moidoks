@@ -7,6 +7,30 @@ const revision = read("moil.revision").trim();
 assert.match(revision,/^[a-f0-9]{40}$/);
 const origin = "https://github.com/moislang/moil/blob/"+revision+"/bootstrap/";
 
+// Only adjacent MoiDoks comments belong to a declaration.
+function documentation(lines,index) {
+  const parts=[];
+  while(index>0 && /^\s*\/\/\//.test(lines[index-1]))
+    parts.unshift(lines[--index].trim().slice(3).trim());
+  return parts.join("\n");
+}
+
+function membersOf(lines,start) {
+  const members=[];
+  const contract=/\b(interface|trait)\b/.test(lines[start]);
+  if(lines[start].includes("}")) return members;
+  for(let i=start+1;i<lines.length&&!/^}/.test(lines[i]);i++){
+    let line=lines[i];
+    if(!/^    public (?:\w+ )*(?:method |constructor\(|var |let )/.test(line) &&
+       !(contract && /^    method /.test(line))) continue;
+    const doc=documentation(lines,i), number=i+1;
+    while(/,\s*$/.test(line) && i+1<lines.length) line+=" "+lines[++i].trim();
+    const signature=line.trim().split("{")[0].split(" = ")[0].replace(/;$/,"").trimEnd();
+    members.push({signature,doc,number});
+  }
+  return members;
+}
+
 export function apiGuide(id,table) {
   assert.equal(table.length,3,id);
   const [module,fixture,method,begin,end] = table.shift()[0].split(" ");
@@ -14,10 +38,13 @@ export function apiGuide(id,table) {
   const type = module.split("/").at(-1);
   const path = module+".moi";
   const lines = read(library+"/"+path).split("\n");
-  const api = lines.filter(line=>/^    (?:public |method )/.test(line))
-    .map(line=>line.trim().split(" {")[0].replace(/;$/,""));
-  const start = lines.findIndex(line=>line.includes("method "+method+"(") || line.includes("method "+method+"<"));
-  assert(start>=0 && api.length,id);
+  const owner=lines.findIndex(line=>line.match(/^(?:public )?(?:class|interface|trait|struct|enum) (\w+)/)?.[1]===type);
+  assert(owner>=0,id);
+  const api=membersOf(lines,owner);
+  const focus=api.find(m=>m.signature.includes("method "+method+"(") || m.signature.includes("method "+method+"<"));
+  assert(focus,id);
+  const start=focus.number-1;
+  const docs=[documentation(lines,owner),focus.doc].filter(Boolean);
   const name = fixture === "portableBlocks" ? "portableBlocks.test.moi" : "Main.moi";
   const consumer = "fixtures/projects/"+fixture+"/"+name;
   const sample = read(library+"/../"+consumer).split("\n");
@@ -26,16 +53,16 @@ export function apiGuide(id,table) {
   const indent = Math.min(...linesOfCode.filter(s=>s.trim()).map(s=>s.length-s.trimStart().length));
   const excerpt = linesOfCode.map(s=>s.slice(indent)).join("\n");
   assert(!/\bRuntime\.|\bvmSocket/.test(excerpt),id);
-  const signature = "import moilang.library."+module.replaceAll("/",".")+"\n\n"+api.join("\n");
-  return {id,table,api:{fixture,type,path,signature,excerpt,start,consumer,begin,end}};
+  const signature = "import moilang.library."+module.replaceAll("/",".")+"\n\n"+[focus,...api.filter(m=>m!==focus)].map(m=>m.signature).join("\n");
+  return {id,table,api:{fixture,type,path,signature,docs,excerpt,start,consumer,begin,end}};
 }
 
 export function renderGuide(api,u,escape,link) {
-  const {fixture,type,path,signature,excerpt,start,consumer,begin,end} = api;
+  const {fixture,type,path,signature,docs,excerpt,start,consumer,begin,end} = api;
   const block = (label,code) => '<pre data-file="'+label+'"><code>'+escape(code)+'</code></pre>';
 
   return '<h2 id="api">'+u.ref+' · '+type+'</h2>'+
-    block("API",signature)+'<h2 id="source">'+u.source+'</h2>'+block(fixture+".moi",excerpt)+
+    docs.map(doc=>'<p class="apiDoc" lang="en">'+escape(doc)+'</p>').join("")+block("API",signature)+'<h2 id="source">'+u.source+'</h2>'+block(fixture+".moi",excerpt)+
     '<p>'+link(origin+"library/"+path+"#L"+(start+1),type+".moi ↗")+'</p>'+
     '<h2 id="integration">'+u.integration+'</h2><p>'+u.checkout+'</p>'+
     block("Terminal","moil check bootstrap/"+consumer)+
@@ -65,6 +92,16 @@ export function redirects(locales,ids) {
   }
 }
 
+// Supplement missing comments with behavior checked in Prices.moi.
+const orderingNotes = {
+  constructor:"Pass a strict comparison. Use a < b for ascending order, never a <= b.",
+  compare:"Returns -1 if left precedes right, 1 if right precedes left, or 0 for equivalent values.",
+  lowerBound:"In sorted input, find the first position not preceding target. Returns the length if all values precede it.",
+  upperBound:"In sorted input, find the first position after all equivalents. Subtract lowerBound to count matches.",
+  isSorted:"Checks adjacent values for inversions. Empty arrays and equal neighbors are accepted.",
+  indexOf:"Returns -1 when the target is absent."
+};
+
 // This index intentionally covers source modules only. Read the exported
 // type that matches the file. Nested helpers and method bodies stay private.
 export function writeIndex() {
@@ -77,21 +114,17 @@ export function writeIndex() {
     const start=lines.findIndex(s=>s.match(/^(?:public class|(?:public )?(?:struct|interface|trait|enum)) (\w+)/)?.[1]===name);
     if(start<0) continue;
     const header=lines[start].split("{")[0].trim();
-    const contract=/\b(interface|trait)\b/.test(header);
-    const declarations=[header];
-    if(!lines[start].includes("}")){
-      for(let i=start+1;i<lines.length&&!/^}/.test(lines[i]);i++){
-        let line=lines[i];
-        if(!/^    public (?:\w+ )*(?:method |constructor\(|var |let )/.test(line) &&
-           !(contract && /^    method /.test(line))) continue;
-        while(/,\s*$/.test(line) && i+1<lines.length) line+=" "+lines[++i].trim();
-        declarations.push(line.trim().split("{")[0].split(" = ")[0].replace(/;$/,"").trimEnd());
+    const members=membersOf(lines,start);
+    if(path==="algorithms/ordering/Ordering.moi") {
+      for(const member of members) {
+        const name=member.signature.match(/(?:method )?(\w+)\(/)?.[1];
+        if(Object.hasOwn(orderingNotes,name)) member.note=orderingNotes[name];
       }
     }
     const module="moilang.library."+path.slice(0,-4).replaceAll("/",".");
-    const api=declarations.join("\n");
+    const api=[header,...members.map(m=>m.signature)].join("\n");
     assert(!/\bprivate\b|\bRuntime\.|\bvmSocket/.test(api),path);
-    result.push({module,api,source:origin+"library/"+path+"#L"+(start+1)});
+    result.push({module,header,doc:documentation(lines,start),members,source:origin+"library/"+path+"#L"+(start+1)});
   }
   assert(result.length>0);
   writeFileSync("dist/library.js","export default "+JSON.stringify(result)+";\n");

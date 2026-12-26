@@ -12,6 +12,10 @@ O gerador Book.moi escreve o sumário, os capítulos, as práticas, os exercíci
 
 Nos capítulos 01 a 23, a primeira linha identifica módulo, teste, método e intervalo de linhas do exemplo. As duas seguintes contêm título e contrato nas seis línguas. O gerador extrai assinaturas públicas e exemplos da revisão fixada em `moil.revision`. Confira os intervalos ao atualizar essa revisão.
 
+A referência usa os comentários `///` adjacentes aos tipos e membros públicos. A busca inclui esses textos. Cada método remete à linha da declaração na revisão fixada.
+
+Cada linha de `translations/scenarios.txt` indica o início da seção, a chave de tradução, o capítulo de destino, o nome do programa em `examples/` e os títulos nos seis idiomas. Use `-` no primeiro campo para um exemplo adicional sem abrir outra seção. Registre a saída esperada em `generator/prepare.mjs`. O gerador executa os programas e compara a saída antes de publicar os links.
+
 Do capítulo 24 em diante, cada arquivo book/NN.txt tem dez linhas com seis traduções separadas por `|`, em ordem pt-BR, en, es, fr, de e ja. As duas primeiras linhas contêm título e objetivo. Seguem três etapas, duas comparações de práticas (`evite~prefira`) e três exercícios (`pergunta~dica~solução`). Use crases para trechos de código. O arquivo examples/CNN.moi é compartilhado. O exemplo deve terminar com status zero. Erros intencionais são verificados separadamente. Não traduza identificadores dos programas nem comandos.
 
 As ilustrações são modelos didáticos. Os laboratórios executam módulos compilados antecipadamente. A página não compila entradas de usuários. O projeto final combina a função progress do capítulo 80 e o adaptador de terminal em projects/Progress.moi.

@@ -109,4 +109,18 @@ button:disabled{opacity:.55;cursor:default}
 #apiIndex {max-height:55vh;overflow:auto;margin-bottom:2rem}
 #apiIndex details {border-bottom:1px solid var(--line);padding:.6rem 0;overflow-wrap:anywhere}
 #apiIndex summary {font: .9em/1.5 monospace;cursor:pointer}
-#apiIndex pre {padding:1rem;white-space:pre-wrap}
+#apiIndex pre {margin:1rem 0 .5rem}
+#apiIndex pre code {white-space:pre-wrap;overflow-wrap:anywhere}
+.edition .call {color:#d3b4ff}
+.light .call {color:#6a3399}
+.edition .comment,.member dt {color:var(--muted)}
+.edition .apiDoc {margin:.6rem 0;line-height:1.55}
+.member {border-top:1px solid var(--line);margin-top:1rem;padding-top:.8rem}
+.member a {font:600 .95em var(--mono)}
+.member dl {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25rem .8rem;margin:.4rem 0;font-size:.9em}
+.member dd {margin:0}
+.edition #topics a.scenario,.volumes a.scenario {color:var(--accent);border-left:2px solid currentColor;padding-left:.65rem;margin:.35rem 0 .6rem}
+@media(max-width:480px){.member dl{display:block}.member dd{margin-bottom:.4rem}}
+#apiIndex details > a {display:block;margin:.4rem 0}
+.apiDoc p {margin:.2rem 0}
+.apiDoc code {overflow-wrap:anywhere}

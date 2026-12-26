@@ -1,3 +1,3 @@
-runtime/process/ProcessArguments runtimeModules at 9 14
+runtime/process/ProcessArguments runtimeModules at 9 10
 Argumentos da CLI|CLI arguments|Argumentos de la CLI|Arguments de la CLI|CLI-Argumente|CLI 引数
 O índice zero é o primeiro argumento da aplicação. Consulte `count()` antes de `at(i)` para distinguir uma posição ausente de uma string vazia.|Index zero is the first application argument. Check `count()` before `at(i)` to distinguish a missing argument from an empty string.|El índice cero es el primer argumento de la aplicación. Comprueba `count()` antes de `at(i)` para distinguir una ausencia de una cadena vacía.|L’indice zéro désigne le premier argument de l’application. Vérifiez `count()` avant `at(i)` pour distinguer une absence d’une chaîne vide.|Index null bezeichnet das erste Anwendungsargument. Prüfe vor `at(i)` mit `count()`, ob der Wert fehlt oder ein leerer String ist.|添字 0 はアプリケーションの最初の引数です。`at(i)` は範囲外でも空文字列を返すため、先に `count()` を確認します。

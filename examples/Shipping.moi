@@ -1,0 +1,20 @@
+package example
+import moilang.library.io.Console
+
+class Parcel {
+    private var units: int
+    private var grams: int
+
+    public constructor(count: int, weight: int) {
+        units = count
+        grams = weight
+    }
+
+    public method total(): int { return units * grams }
+}
+
+func main(): int {
+    let order = Parcel(3, 450)
+    Console.printline(order.total())
+    return 0
+}

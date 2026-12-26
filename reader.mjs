@@ -1,4 +1,4 @@
-import { data, lang, moduleFor, element } from "./browser.mjs";
+import { data, lang, moduleFor, element, formatCode, highlight } from "./browser.mjs";
 const {u,index} = data;
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
@@ -47,7 +47,7 @@ $("#menu").onclick=()=>{
 $("#focus").onclick=()=>{
   $("#focus").setAttribute("aria-pressed",String(document.body.classList.toggle("focus")));
 };
-const topics=all("#topics details a");
+const topics=all("#topics details a:not(.scenario)");
 for (const a of [...topics,...all("nav a")]) {
   if (a.pathname !== route) continue;
   a.setAttribute("aria-current","page");
@@ -180,13 +180,67 @@ if ($("#project")) {
 if ($("#apiSearch")) {
   const {default:types}=await import("./library.js");
   const input=$("#apiSearch"), container=$("#apiIndex");
-  const entries=types.map(({module,api,source})=>{
-    const item=element("details","");
+  function renderType(item,{module,header,doc,members,source}) {
     const code=element("pre","");
-    code.append(element("code","import "+module+"\n\n"+api));
-    item.append(element("summary",module.slice("moilang.library.".length)),code,anchor(source,"GitHub ↗"));
+    code.dataset.file="API";
+    code.append(element("code","import "+module+"\n\n"+[header,...members.map(m=>m.signature)].join("\n")));
+    formatCode(code);
+    item.append(code,anchor(source,"GitHub ↗"));
+    const example=data.examples[module];
+    if(example) item.append(anchor(path(example[0])+"#scenario",example[1]+" →"));
+    if(doc) item.append(description(doc));
+    for(const {signature,doc,note,number} of members) {
+      const method=signature.match(/\b(?:method (\w+)|constructor)(?:<[^()]*>)?\((.*)\)(?:: (.+))?$/);
+      if(!method && !doc) continue;
+      const row=element("div","");
+      row.className="member";
+      const name=method ? method[1] || "constructor" : signature;
+      const link=anchor(source.replace(/#L\d+$/,"#L"+number),name+" ↗");
+      row.append(link);
+      if(doc || note) row.append(description([doc,note].filter(Boolean).join(" ")));
+      if(method) {
+        const list=element("dl","");
+        for(const [label,value] of [[u.parameters,method[2]],[u.returns,method[3]]]) {
+          if(!value) continue;
+          const text=element("code",value), cell=element("dd","");
+          highlight(text);
+          cell.append(text);
+          list.append(element("dt",label),cell);
+        }
+        if(list.childElementCount) row.append(list);
+      }
+      item.append(row);
+    }
+  }
+  function description(doc) {
+    const text=element("div","");
+    for(const part of doc.split(/\n(?=@)/)) {
+      const match=part.match(/^@(example|param|return) (.*)/s);
+      if(!match) { text.append(element("p",part)); continue; }
+      const [,tag,value]=match;
+      if(tag==="example") {
+        const code=element("code",value);
+        highlight(code);
+        text.append(code);
+      } else {
+        const line=element("p","");
+        line.append(element("strong",tag==="param" ? u.parameters : u.returns)," · "+value);
+        text.append(line);
+      }
+    }
+    text.lang="en";
+    text.className="apiDoc";
+    return text;
+  }
+  const entries=types.map(type=>{
+    const {module,header,doc,members}=type;
+    const item=element("details","");
+    item.append(element("summary",module.slice("moilang.library.".length)));
+    item.addEventListener("toggle",()=>{
+      if(item.open && item.childElementCount===1) renderType(item,type);
+    });
     container.append(item);
-    return {item,keys:fold(module+" "+api)};
+    return {item,keys:fold([module,header,doc,...members.flatMap(m=>[m.signature,m.doc,m.note])].join(" "))};
   });
   input.oninput=()=>{
     const query=fold(input.value.trim());

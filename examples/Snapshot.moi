@@ -1,0 +1,22 @@
+package example
+import moilang.library.io.Console
+
+func snapshot<T>(values: T[]): T[] {
+    var copy: T[] = []
+    var i = 0
+    while i < values.len() {
+        copy.push(values[i])
+        i = i + 1
+    }
+    return copy
+}
+
+func main(): int {
+    var readings = [18, 21]
+    let saved = snapshot<int>(readings)
+    readings[0] = 25
+    if saved[0] != 18 { return 1 }
+    Console.printline(saved[0])
+    Console.printline(readings[0])
+    return 0
+}
