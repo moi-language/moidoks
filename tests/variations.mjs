@@ -7,7 +7,9 @@ const runs=JSON.parse(read("examples/runs.json"));
 const variants=JSON.parse(read("examples/variations.json"));
 mkdirSync("build",{recursive:true});
 const base=mkdtempSync("build/variations-");
-for(const [id,{before,after,status,output}] of Object.entries(variants)){
+for(const [id,variant] of Object.entries(variants)){
+  const {before,after,linuxX64}=variant;
+  const {status,output}=process.platform==="linux" && process.arch==="x64" && linuxX64 ? linuxX64 : variant;
   const cwd=base+"/"+id;
   mkdirSync(cwd);
   if(id==="34") cpSync("examples/C34",cwd,{recursive:true});
