@@ -1,0 +1,13 @@
+.guide {max-width:52rem;margin:auto;padding:1rem clamp(1rem,4vw,2rem) 5rem;overflow-wrap:anywhere}
+.guide nav,.guide .path {display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.guide nav a:first-child,.guide strong,.guide summary {color:var(--ink);font-weight:650}
+.guide main {display:block;padding:0;margin:0}
+.guide h1 {font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:2rem 0 1rem}
+.guide h2 {margin-top:2.5rem}
+.guide pre,.guide details {background:var(--surface);border:1px solid var(--line);border-radius:.6rem;padding:1rem;overflow:auto}
+.guide summary {cursor:pointer}
+.guide table {display:block;overflow:auto;border-collapse:collapse}
+.guide td,.guide th {text-align:left;min-width:8rem;padding:.6rem;border-bottom:1px solid var(--line)}
+.guide .path {list-style:none;gap:.5rem;font-size:.92rem}
+.guide .path li {background:var(--surface);padding:.3rem .6rem;border-radius:.4rem}
+.guide .path li:not(:last-child)::after {content:" →";color:var(--accent)}

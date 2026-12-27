@@ -1,3 +1,4 @@
 /dist/
 /build/
 /tests/node_modules/
+/generator/node_modules/

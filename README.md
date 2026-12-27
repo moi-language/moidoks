@@ -12,7 +12,7 @@ O gerador Book.moi escreve o sumário, os capítulos, as práticas, os exercíci
 
 Nos capítulos 01 a 23, a primeira linha identifica módulo, teste, método e intervalo de linhas do exemplo. As duas seguintes contêm título e contrato nas seis línguas. O gerador extrai assinaturas públicas e exemplos da revisão fixada em `moil.revision`. Confira os intervalos ao atualizar essa revisão.
 
-A referência usa os comentários `///` adjacentes aos tipos e membros públicos. Para os tipos, também são aceitos comentários `//` imediatamente acima da declaração. Na ausência de comentários, use `generator/type-docs.json` com o nome qualificado sem o prefixo `moilang.library.`. A busca inclui esses textos e expande os pacotes que contêm resultados. Limpar a busca restaura as pastas abertas anteriormente. Cada método remete à linha da declaração na revisão fixada.
+A referência usa os comentários `///` adjacentes aos tipos e membros públicos. Para os tipos, também são aceitos comentários `//` imediatamente acima da declaração. Na ausência de comentários, use `generator/type-docs.json` com o nome qualificado sem o prefixo `moilang.library.`. A referência apresenta 15 tipos por página. O filtro por categoria combina com a busca por nome, caminho de importação, método ou documentação. Alterar qualquer filtro volta à primeira página. A página inicial contém pastas temáticas, atalhos de posse e empréstimos e um índice alfabético dos capítulos. Cada método remete à linha da declaração na revisão fixada.
 
 Cada linha de `translations/scenarios.txt` indica o início da seção, a chave de tradução, o capítulo de destino, o nome do programa em `examples/` e os títulos nos seis idiomas. Use `-` no primeiro campo para um exemplo adicional sem abrir outra seção. Registre a saída esperada em `generator/prepare.mjs`. O gerador executa os programas e compara a saída antes de publicar os links.
 
@@ -27,3 +27,13 @@ As ilustrações são modelos didáticos. Os laboratórios executam módulos com
 A geração chama `mpkg search` com o endereço HTTPS do Registry. Defina `MOIL_REGISTRY` para testar outro catálogo. A saída contém um nome e uma versão por linha. A interface mostra a versão mais recente de cada pacote. A busca no navegador usa esse arquivo de texto, sem baixar manifestos. O GitHub Pages recebe apenas a pasta dist após validação, a cada envio à main, por execução manual ou na atualização horária. Se o comando falhar, a versão anterior continua publicada.
 
 Em envios à main e execuções manuais, a CI testa o site em quatro larguras com Chrome. Para repetir depois da geração, use `npm ci --prefix tests --ignore-scripts` e `node tests/layout.mjs` no Linux com Chrome instalado. O teste executa o mpkg contra um índice temporário. Os pacotes de teste e as capturas ficam fora de dist.
+
+### Portuguese study guide
+
+The Portuguese reader links to the [study guide](https://moislang.github.io/moidoks/pt-br/guide/).
+The build downloads the book from the Moil commit in `guide.revision` and installs
+the locked Markdown renderer with npm. Update this revision independently of
+`moil.revision`, which selects the compiler fixtures and library. To preview local
+changes, set `MOI_GUIDE_ROOT` to the absolute path of the Moil `docs/book` directory
+before running `bash build.sh`. Only build trusted sources because the guide
+supports inline HTML for expandable answers.

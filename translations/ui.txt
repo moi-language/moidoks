@@ -75,5 +75,25 @@ parallel|Paralelismo|Parallelism|Paralelismo|Parallélisme|Parallelität|並列�
 returns|Retorno|Returns|Devuelve|Retour|Rückgabe|戻り値
 parameters|Parâmetros|Parameters|Parámetros|Paramètres|Parameter|引数
 modules|Pacotes e projetos|Packages and projects|Paquetes y proyectos|Paquets et projets|Pakete und Projekte|パッケージとプロジェクト
-expandPackages|Expandir pastas|Expand folders|Expandir carpetas|Développer les dossiers|Ordner aufklappen|フォルダーを展開
-collapsePackages|Recolher pastas|Collapse folders|Contraer carpetas|Réduire les dossiers|Ordner zuklappen|フォルダーを折りたたむ
+category|Categoria|Category|Categoría|Catégorie|Kategorie|カテゴリー
+allCategories|Todas as categorias|All categories|Todas las categorías|Toutes les catégories|Alle Kategorien|すべてのカテゴリー
+page|Página|Page|Página|Page|Seite|ページ
+foundation|Tipos e fundamentos|Types and foundations|Tipos y fundamentos|Types et bases|Typen und Grundlagen|型と基礎
+collections|Coleções e algoritmos|Collections and algorithms|Colecciones y algoritmos|Collections et algorithmes|Sammlungen und Algorithmen|コレクションとアルゴリズム
+formats|Texto e formatos de dados|Text and data formats|Texto y formatos de datos|Texte et formats de données|Text und Datenformate|テキストとデータ形式
+numbers|Matemática e tempo|Math and time|Matemáticas y tiempo|Mathématiques et temps|Mathematik und Zeit|数学と時間
+tools|Testes e automação|Testing and automation|Pruebas y automatización|Tests et automatisation|Tests und Automatisierung|テストと自動化
+systems|Sistemas e dispositivos|Systems and devices|Sistemas y dispositivos|Systèmes et appareils|Systeme und Geräte|システムとデバイス
+processes|Processos e ambiente|Processes and environment|Procesos y entorno|Processus et environnement|Prozesse und Umgebung|プロセスと環境
+files|Arquivos e fluxos|Files and streams|Archivos y flujos|Fichiers et flux|Dateien und Streams|ファイルとストリーム
+network|Portas e transporte|Ports and transport|Puertos y transporte|Ports et transport|Ports und Transport|ポートと通信
+queries|Conexões e consultas|Connections and queries|Conexiones y consultas|Connexions et requêtes|Verbindungen und Abfragen|接続とクエリ
+transactions|Transações e erros|Transactions and errors|Transacciones y errores|Transactions et erreurs|Transaktionen und Fehler|トランザクションとエラー
+objects|Objetos e encapsulamento|Objects and encapsulation|Objetos y encapsulación|Objets et encapsulation|Objekte und Kapselung|オブジェクトとカプセル化
+contracts|Contratos e composição|Contracts and composition|Contratos y composición|Contrats et composition|Verträge und Komposition|契約と合成
+ownership|Posse e empréstimos|Ownership and borrowing|Propiedad y préstamos|Propriété et emprunts|Besitz und Ausleihen|所有権と借用
+errors|Erros e validação|Errors and validation|Errores y validación|Erreurs et validation|Fehler und Validierung|エラーと検証
+design|Arquitetura e padrões|Architecture and patterns|Arquitectura y patrones|Architecture et patrons|Architektur und Muster|設計とパターン
+distribution|Versões e publicação|Versions and publishing|Versiones y publicación|Versions et publication|Versionen und Veröffentlichung|バージョンと公開
+targets|Compilação e execução|Compilation and execution|Compilación y ejecución|Compilation et exécution|Kompilierung und Ausführung|コンパイルと実行
+alphabetical|Índice alfabético|Alphabetical index|Índice alfabético|Index alphabétique|Alphabetisches Register|五十音・アルファベット順索引
