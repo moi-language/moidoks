@@ -14,7 +14,9 @@ class Parcel {
 }
 
 func main(): int {
+    // Calculate the weight of three parcels.
     let order = Parcel(3, 450)
     Console.printline(order.total())
+
     return 0
 }

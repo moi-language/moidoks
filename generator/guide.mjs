@@ -10,6 +10,26 @@ const route = file => path.join("pt-br/guide", file.replace(/README\.md$|\.md$/,
 const pages = new Map(files.map(file => ["/docs/book/"+file, route(file)]));
 if (pages.size !== new Set(pages.values()).size) throw Error("Duplicate guide route");
 
+// The guide comes from the pinned upstream revision. Keep its exit codes and
+// stdout intact, including the chapter that redirects stdout to a source file.
+const failures = {
+  "confiabilidade/verificacao/testes.md": ["Saldo fora da capacidade.", "Pedido recusado alterou o saldo.", "Reserva perdeu lugares."],
+  "serializacao/mon/objetos.md": ["Falha ao codificar o contrato.", "Falha ao ler o contrato.", "Nome ou versão incompatível.", "Falha ao calcular o total."],
+  "serializacao/formatos/json.md": ["Falha ao serializar o recibo.", "Falha ao ler o JSON."],
+  "serializacao/formatos/csv.md": ["Falha ao interpretar a linha CSV."],
+  "sistemas/webassembly/wasm.md": ["A última vaga deveria ter sido ocupada.", "A reserva acima da capacidade deveria falhar."],
+  "metaprogramacao/geracao/fontes.md": ["Falha ao declarar o campo seat.", "Nenhum código foi gerado."]
+};
+function explainFailures(file, markdown) {
+  if (!failures[file]) return markdown;
+  return markdown.replace(/^( +)(if .+) \{ return ([1-9]) \}$/gm, (_, indent, guard, status) => {
+    const reason = failures[file]?.[status - 1];
+    if (!reason) throw Error("Explain exit status " + status + " in " + file);
+    return [indent + guard + " {", indent + "    // Erro " + status + ". " + reason,
+      indent + "    return " + status, indent + "}"].join("\n");
+  });
+}
+
 for (const file of files) {
   const dir = route(file);
   const home = path.relative(dir, ".");
@@ -22,7 +42,7 @@ for (const file of files) {
     if (url.pathname.startsWith("/docs/book/")) throw Error(file+" → "+href);
     return 'href="https://github.com/moislang/moil/blob/'+revision+url.pathname+url.hash+'"';
   }
-  const markdown = read(path.join(root,file));
+  const markdown = explainFailures(file, read(path.join(root,file)));
   const title = markdown.split("\n")[0].slice(2).replaceAll("&","&amp;").replaceAll("<","&lt;");
   const body = marked.parse(markdown)
     .replace(/href="([^"]+)"/g, resolveLink)

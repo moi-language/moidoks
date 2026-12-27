@@ -1,20 +1,35 @@
-package demo
+package cluster
+import moilang.library.io.Console
 
 class Stock {
     private var left: int
+
     public constructor() { left = 5 }
+
     public method take(n: int): bool {
+        // Reject the entire request if capacity is insufficient.
         if n <= 0 || n > left { return false }
         left = left - n
         return true
     }
+
     public method available(): int { return left }
 }
 
 func main(): int {
+    // Two requests compete for five cluster nodes.
     let store = Stock()
-    if store.take(6) { return 1 }
-    if !store.take(5) { return 2 }
-    if store.available() != 0 { return 3 }
+    let groups = [6, 5]
+    for i in groups.len() {
+        if store.take(groups[i]) {
+            Console.printline("reserved: ${groups[i]} nodes")
+        } else {
+            Console.printline("queued: request for ${groups[i]}")
+        }
+
+        // Inspect available capacity after each decision.
+        Console.printline("available: ${store.available()}")
+    }
+
     return 0
 }

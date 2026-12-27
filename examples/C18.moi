@@ -1,0 +1,22 @@
+package payload
+import moilang.library.net.http.HttpBody
+import moilang.library.binary.ByteBuffer
+import moilang.library.io.Console
+
+func main(): int {
+    // Reject values outside the byte range.
+    let body = HttpBody()
+    if !body.initialize(ByteBuffer([256])) {
+        Console.printline("byte out of range")
+    }
+
+    // Calculate Content-Length in UTF-8 bytes.
+    if !body.initialize(ByteBuffer(textBytes("á"))) {
+        Console.printline("error: invalid UTF-8 payload")
+        return 1
+    }
+    Console.printline("Content-Length: ${body.length()}")
+    Console.printline("UTF-8: ${body.byteAt(0)} ${body.byteAt(1)}")
+
+    return 0
+}

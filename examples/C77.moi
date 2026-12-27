@@ -2,6 +2,8 @@ package lesson
 
 public func evenSum(limit: int): int {
     var total = 0
+
+    // Each row needs two more bulbs than the previous row.
     var i = 2
     while i <= limit {
         total = total + i
@@ -11,8 +13,13 @@ public func evenSum(limit: int): int {
 }
 
 func main(): int {
-    if evenSum(6) != 12 { return 1 }
-    if evenSum(5) != 6 { return 2 }
-    if evenSum(1) != 0 { return 3 }
+    // Check whether the stock covers all rows.
+    let rows = 6
+    let bulbs = 12
+    if evenSum(rows) > bulbs {
+        let insufficientStockError = 1
+        return insufficientStockError
+    }
+
     return 0
 }

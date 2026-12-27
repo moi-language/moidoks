@@ -1,0 +1,11 @@
+{
+  "64": [["moil build C75.moi -o area.mlbc","area.mlbc"],["moil area.mlbc run","free planting spots: 1"],["time moil area.mlbc run","real / user / sys"]],
+  "70": [["MOIL_REGISTRY","$work/registry"],["Parcel().grams(6, 125)","750"],["localPkg search math","demo.math 1.2.0, 1.10.0, 2.0.0"]],
+  "71": [["localPkg init example","mpkg.yaml"],["^1.2.0","1.10.0"],["mod.lock","demo.math 1.10.0 Parcel"]],
+  "72": [["import demo.math.Parcel","Parcel().grams(6, 125) → 750"],["localPkg fetch --locked --offline","exit 0"],["moil run Main.moi","parcel: 750 g"]],
+  "73": [["dependencies → requirement","^1.2.0"],["packages → version","1.10.0"],["exports → name","Parcel"]],
+  "74": [["localPkg search math","demo.math 1.2.0, 2.0.0"],["mod.lock","demo.math 1.10.0 Parcel"],["moil run Main.moi","parcel: 750 g"]],
+  "75": [["moil check C75.moi","exit 0"],["moil build C75.moi -o area.mlbc","area.mlbc"],["moil area.mlbc","valid SnBC image"]],
+  "76": [["rectangle(7, 6)","42"],["moil area.mlbc run → echo $?","0"],["seedlings = 41 → seedlings = 43 → moil build → moil area.mlbc run → echo $?","1"]],
+  "79": [["on","pull_request"],["jobs","Moi security / Moi regression"],["node test.mjs","mpkg packages: 1 · mpkg and WebAssembly passed"]]
+}

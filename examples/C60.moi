@@ -1,17 +1,27 @@
-package lesson
+package seating
+import moilang.library.io.Console
 import moilang.library.testing.assertions.Assertions
 
 func within(n: int): bool { return n >= 0 && n < 3 }
 
 func failed(n: int, expected: bool): int {
+    // Compare the actual result with the booking expectation.
     let checks = Assertions(0, 0)
     checks.assertTrue(within(n) == expected)
     return checks.failedCount()
 }
 
 func main(): int {
-    if failed(0, true) != 0 { return 1 }
-    if failed(2, true) != 0 { return 2 }
-    if failed(3, true) != 1 { return 3 }
+    // Include the first seat outside the row.
+    let seats = [0, 2, 3]
+    var errors = 0
+    for i in seats.len() {
+        if failed(seats[i], true) > 0 {
+            Console.printline("outside row: seat ${seats[i]}")
+            errors = errors + 1
+        }
+    }
+    Console.printline("failed checks: ${errors}")
+
     return 0
 }

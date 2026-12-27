@@ -1,0 +1,23 @@
+package preflight
+import moilang.library.runtime.files.CheckedFiles
+import moilang.library.io.Console
+
+func main(): int {
+    let files = CheckedFiles()
+
+    // Pair a readable file with an empty path.
+    let paths = ["C03.moi", ""]
+    let errors = [0]
+    for i in paths.len() {
+        let result = files.readText(paths[i])
+
+        // Count only failed reads.
+        result.ifError(e -> {
+            errors[0] = errors[0] + 1
+            Console.printline(e.message())
+        })
+    }
+    Console.printline("files: ${paths.len()}, errors: ${errors[0]}")
+
+    return 0
+}

@@ -1,4 +1,4 @@
-package lesson
+package accesslog
 import moilang.library.io.Console
 
 func label(ok: bool, detail: bool): string {
@@ -8,9 +8,13 @@ func label(ok: bool, detail: bool): string {
 }
 
 func main(): int {
-    if label(true, false) != "OK" { return 1 }
-    if label(false, true) != "ERR" { return 2 }
-    if label(true, true) != "OK 200" { return 3 }
-    Console.printline(label(true, true))
+    // Read the status codes from a request log.
+    let codes = [200, 503, 200]
+    for i in codes.len() {
+        // Pair each result with its request number.
+        let result = label(codes[i] == 200, true)
+        Console.printline("request ${i + 1}: ${result}")
+    }
+
     return 0
 }

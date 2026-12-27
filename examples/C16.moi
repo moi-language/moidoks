@@ -1,0 +1,21 @@
+package links
+import moilang.library.net.result.NetworkError
+import moilang.library.net.tls.TlsClient
+import moilang.library.io.Console
+
+func main(): int {
+    let client = TlsClient()
+
+    // The URL contains credentials and should be rejected.
+    let result = client.getWithStatus("https://user@localhost/")
+    if result.isSuccess() {
+        Console.printline("error: URL with credentials unexpectedly accepted")
+        return 1
+    }
+
+    // Show the reason without echoing the URL.
+    let reason = result.errorOr(NetworkError(0, ""))
+    Console.printline("blocked: " + reason.message())
+
+    return 0
+}

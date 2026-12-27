@@ -1,15 +1,38 @@
 package lesson
 import moilang.library.flow.FlowPartitions
+import moilang.library.io.Console
 
-func partition(size: int, workers: int, ordered: bool): int {
-    let parts = FlowPartitions.count(size, workers, ordered)
-    if parts == 0 { return 0 }
-    return FlowPartitions.end(size, 0, parts)
+func plan(items: int[], workers: int): int {
+    // Each slot is an order. Its value is the unit count.
+    let size = items.len()
+    let batches = FlowPartitions.count(size, workers, false)
+    if batches == 0 { return 0 }
+
+    var start = 0
+    var total = 0
+    for batch in batches {
+        // Split only the orders that remain unassigned.
+        let end = FlowPartitions.end(size, start, batches - batch)
+        var units = 0
+        var i = start
+
+        // Count units up to the next batch boundary.
+        while i < end {
+            units = units + items[i]
+            i = i + 1
+        }
+        Console.printline("[${start}, ${end})  ${units}")
+        total = total + units
+        start = end
+    }
+    return total
 }
 
 func main(): int {
-    if partition(12, 3, false) != 4 { return 1 }
-    if partition(10, 3, false) != 3 { return 2 }
-    if partition(10, 3, true) != 10 { return 3 }
+    // Compare the three station loads with the overall total.
+    let items = [2, 1, 3, 4, 2, 1, 5, 1, 2, 2]
+    let total = plan(items, 3)
+    Console.printline("total = ${total}")
+
     return 0
 }

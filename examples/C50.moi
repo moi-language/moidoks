@@ -1,14 +1,18 @@
-package lesson
+package helpdesk
+import moilang.library.io.Console
 import moilang.library.collections.map.LinearMap
 import moilang.library.collections.tree.Tree
 import moilang.library.collections.heap.MinHeap
 
 func firstId(mode: int): int {
+    // Index tickets by requester name.
     let names = LinearMap<string, int>()
     names.put("A", 8)
     names.put("B", 3)
     let tree = Tree<int, string>((a: int, b: int) -> a < b)
     let heap = MinHeap<int, int>((a: int, b: int) -> a < b)
+
+    // Compare ID order with service priority.
     tree.put(8, "A")
     tree.put(3, "B")
     heap.insert(1, 8)
@@ -19,8 +23,10 @@ func firstId(mode: int): int {
 }
 
 func main(): int {
-    if firstId(0) != 3 { return 1 }
-    if firstId(1) != 3 { return 2 }
-    if firstId(2) != 8 { return 3 }
+    // Look up the same tickets using three criteria.
+    Console.printline("client B: ticket ${firstId(0)}")
+    Console.printline("oldest ID: ${firstId(1)}")
+    Console.printline("next by priority: ${firstId(2)}")
+
     return 0
 }

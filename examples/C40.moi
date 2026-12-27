@@ -1,11 +1,18 @@
-package demo
+package inbox
+import moilang.library.io.Console
 
 func count(items: int[]): int { return items.len() }
 
 func main(): int {
     var items = [12, 15]
+
+    // Record how many events have arrived.
     let n = count(items)
+
+    // The queue still accepts events after the read.
     items.push(19)
-    if n != 2 || items.len() != 3 { return 1 }
+    Console.printline("events at poll: ${n}")
+    Console.printline("new events: ${items.len() - n}")
+
     return 0
 }

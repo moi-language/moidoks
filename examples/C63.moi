@@ -1,6 +1,8 @@
-package lesson
+package odometer
+import moilang.library.io.Console
 
 func firstDrop(data: int[]): int {
+    // Start at the first reading with a predecessor.
     var i = 1
     while i < data.len() {
         if data[i] < data[i - 1] { return i }
@@ -10,8 +12,12 @@ func firstDrop(data: int[]): int {
 }
 
 func main(): int {
-    if firstDrop([8, 5]) != 1 { return 1 }
-    if firstDrop([4, 4, 3]) != 2 { return 2 }
-    if firstDrop([1, 2]) != -1 { return 3 }
+    // Show the exact row where the odometer fell.
+    let readings = [120, 128, 128, 137, 13, 151]
+    let at = firstDrop(readings)
+    if at > 0 {
+        Console.printline("check row ${at + 1}: ${readings[at - 1]} -> ${readings[at]} km")
+    }
+
     return 0
 }

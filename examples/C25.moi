@@ -1,8 +1,11 @@
-package demo
+package logging
+import moilang.library.io.Console
 
 class Counter {
     private var value: int
+
     public constructor() { this.value = 0 }
+
     public method next(): int {
         this.value = this.value + 1
         return this.value
@@ -10,10 +13,14 @@ class Counter {
 }
 
 func main(): int {
+    // Each service owns its own ID sequence.
     let a = Counter()
     let b = Counter()
-    if a.next() != 1 { return 1 }
-    if a.next() != 2 { return 2 }
-    if b.next() != 1 { return 3 }
+    Console.printline("api A-${a.next()}")
+    Console.printline("api A-${a.next()}")
+
+    // The first worker event still receives ID 1.
+    Console.printline("worker B-${b.next()}")
+
     return 0
 }

@@ -1,8 +1,11 @@
-package lesson
+package thumbnails
+import moilang.library.io.Console
 
 func gcd(left: int, right: int): int {
     var a = left
     var b = right
+
+    // Save the remainder before changing the dividend.
     while b != 0 {
         let remainder = a % b
         a = b
@@ -12,8 +15,12 @@ func gcd(left: int, right: int): int {
 }
 
 func main(): int {
-    if gcd(8, 4) != 4 { return 1 }
-    if gcd(21, 15) != 3 { return 2 }
-    if gcd(7, 0) != 7 { return 3 }
+    // Reduce the aspect ratio without rounding the dimensions.
+    let width = 21
+    let height = 15
+    let divisor = gcd(width, height)
+    Console.printline("${width} x ${height} px")
+    Console.printline("aspect ratio ${width / divisor}:${height / divisor}")
+
     return 0
 }

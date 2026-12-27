@@ -4,11 +4,23 @@ import moilang.library.net.http.HttpHeaders
 
 func main(): int {
     let headers = HttpHeaders()
-    if !headers.add("Set-Cookie", "lang=pt") { return 1 }
-    if !headers.add("set-cookie", "theme=dark") { return 2 }
+    if !headers.add("Set-Cookie", "lang=pt") {
+        Console.printline("error: language cookie rejected")
+        return 1
+    }
+    if !headers.add("set-cookie", "theme=dark") {
+        Console.printline("error: theme cookie rejected")
+        return 2
+    }
+
+    // Look up both preferences regardless of case.
     let cookies = headers.values("SET-COOKIE")
-    if cookies.len() != 2 { return 3 }
+    if cookies.len() != 2 {
+        Console.printline("error: expected two preferences")
+        return 3
+    }
     Console.printline(cookies[0])
     Console.printline(cookies[1])
+
     return 0
 }

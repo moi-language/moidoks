@@ -1,4 +1,5 @@
 package contracts
+import moilang.library.io.Console
 
 interface Architecture {
     method code(): int
@@ -9,6 +10,6 @@ class Example : Architecture {
 }
 
 func main(): int {
-    if Example().code() != 64 { return 1 }
+    Console.printline(Example().code())
     return 0
 }

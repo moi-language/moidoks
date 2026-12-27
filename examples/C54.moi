@@ -1,14 +1,20 @@
-package lesson
+package archive
+import moilang.library.io.Console
 import moilang.library.time.Gregorian
 
 func hours(year: int, month: int): int {
+    // Check the calendar before reserving hourly records.
     let days = Gregorian().daysInMonth(year, month)
     return days * 24
 }
 
 func main(): int {
-    if hours(2023, 2) != 672 { return 1 }
-    if hours(2000, 2) != 696 { return 2 }
-    if hours(1900, 2) != 672 { return 3 }
+    // Compare two century years and an ordinary year.
+    let years = [1900, 2000, 2023]
+    for i in years.len() {
+        let slots = hours(years[i], 2)
+        Console.printline("${years[i]}-02: ${slots} hourly records")
+    }
+
     return 0
 }

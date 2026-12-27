@@ -5,10 +5,19 @@ import moilang.library.algorithms.ordering.Ordering
 func main(): int {
     let order = Ordering<int>((a: int, b: int) -> a < b)
     let prices = order.sorted([350, 199, 450, 199])
-    if !order.isSorted(prices) || order.compare(199, 350) >= 0 { return 1 }
+    if !order.isSorted(prices) || order.compare(199, 350) >= 0 {
+        Console.printline("error: prices out of order")
+        return 1
+    }
+
+    // Find the entire range of the repeated price.
     let first = order.lowerBound(prices, 199)
     let end = order.upperBound(prices, 199)
-    if order.indexOf(prices, 199) != first || order.indexOf(prices, 250) != -1 { return 2 }
+    if order.indexOf(prices, 199) != first || order.indexOf(prices, 250) != -1 {
+        Console.printline("error: inconsistent price index")
+        return 2
+    }
     Console.printline(end - first)
+
     return 0
 }

@@ -1,14 +1,23 @@
-package demo
+package oncall
+import moilang.library.io.Console
 
-func choose<T>(useFirst: bool, a: T, b: T): T {
-    if useFirst { return a }
-    return b
+func rotation<T>(roster: T[], shift: int): T {
+    // The caller supplies a nonempty roster and a zero-based shift.
+    let index = shift % roster.len()
+    return roster[index]
 }
 
 func main(): int {
-    let count = choose<int>(true, 4, 7)
-    let label = choose<string>(false, "A", "B")
-    if count != 4 { return 1 }
-    if label != "B" { return 2 }
+    // People and test devices follow independent cycles.
+    let engineers = ["Ana", "Ken", "Mia"]
+    let devices = [101, 205]
+
+    // Pair each engineer with both devices over six shifts.
+    for shift in 6 {
+        let owner = rotation<string>(engineers, shift)
+        let device = rotation<int>(devices, shift)
+        Console.printline("#${shift + 1} ${owner} / ${device}")
+    }
+
     return 0
 }

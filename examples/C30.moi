@@ -1,21 +1,58 @@
-package demo
+package courier
+import moilang.library.io.Console
 
 interface Fare {
+    // Each option provides a price, capacity in kg and name.
     method price(km: int): int
+    method capacity(): int
+    method vehicle(): string
 }
 
 class Bike : Fare {
     public method price(km: int): int { return km * 2 }
+
+    public method capacity(): int { return 5 }
+
+    public method vehicle(): string { return "bike" }
 }
 
 class Van : Fare {
     public method price(km: int): int { return 5 + km * 3 }
+
+    public method capacity(): int { return 80 }
+
+    public method vehicle(): string { return "van" }
 }
 
-func quote(plan: Fare): int { return plan.price(4) }
+func quote(plan: Fare, km: int, kg: int): int {
+    // Exclude overweight shipments before pricing.
+    if kg > plan.capacity() { return -1 }
+    return plan.price(km)
+}
+
+func dispatch(order: string, km: int, kg: int): void {
+    let bike = Bike()
+    let van = Van()
+
+    // Query both fares through the same contract.
+    let small = quote(bike, km, kg)
+    let large = quote(van, km, kg)
+
+    // Pick the lowest valid fare. Break ties in favor of the bike.
+    if small >= 0 && (large < 0 || small <= large) {
+        Console.printline("${order}: ${bike.vehicle()} / ${small}")
+    } else if large >= 0 {
+        Console.printline("${order}: ${van.vehicle()} / ${large}")
+    } else {
+        Console.printline("${order}: split shipment")
+    }
+}
 
 func main(): int {
-    if quote(Bike()) != 8 { return 1 }
-    if quote(Van()) != 17 { return 2 }
+    // Keep the route at 4 km and vary shipment weight.
+    dispatch("flowers", 4, 2)
+    dispatch("books", 4, 18)
+    dispatch("tiles", 4, 95)
+
     return 0
 }

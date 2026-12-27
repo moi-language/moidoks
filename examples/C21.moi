@@ -1,0 +1,20 @@
+package contacts
+import moilang.library.database.SqlValue
+import moilang.library.io.Console
+
+func main(): int {
+    // Compare a missing field, blank text and a valid name.
+    let names = [SqlValue.nullValue(), SqlValue.text(""), SqlValue.text("Ana")]
+    for i in names.len() {
+        // Check for NULL before converting to text.
+        if names[i].isNull() {
+            Console.printline("not supplied")
+        } else if names[i].asText().valueOr("") == "" {
+            Console.printline("blank")
+        } else {
+            Console.printline("recipient: " + names[i].asText().valueOr("?"))
+        }
+    }
+
+    return 0
+}

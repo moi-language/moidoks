@@ -18,48 +18,77 @@ const ids = Array.from({length:80}, (_,i) => pad(i+1));
 const escape = s => s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll("\n","&#10;");
 const inline = s => escape(s.trim()).replace(/`([^`]+)`/g,"<code>$1</code>");
 const source = file => escape(read(file));
-const run = (file, args = []) => execFileSync("moil", ["run",file,...args], {encoding:"utf8",timeout:60000}).replaceAll("\r","").trim();
+const run = (file, args = [], cwd = ".") => execFileSync("moil", ["run",file,...args], {cwd,encoding:"utf8",timeout:60000}).replaceAll("\r","").trim();
 const negative = spawnSync("moil", ["check","examples/errors/Missing.moi"],{encoding:"utf8"});
 assert.equal(negative.status !== 0 && /MOISL4012/.test(negative.stdout + negative.stderr), true);
-run("examples/errors/Fixed.moi");
+assert.equal(run("examples/errors/Fixed.moi"),"64");
 const glossary = read("translations/terms.txt").split("\n").map(line=>line.split("|"));
 for (const term of glossary) assert(term.length===7 && term.every(t=>t.trim()),term[0]);
 const cli = read("projects/Progress.moi").replace("// @progress",read("examples/C80.moi").split("func main")[0].split("package lesson")[1].trim());
 put("build/Progress.moi",cli);
 assert.equal(run("build/Progress.moi",["done","done","todo"]),"66%");
-assert.equal(run("examples/C68.moi",["a","ab","ax","b"]),"2");
+
 writeIndex();
 const expected = {
   Endpoint:"443", Transport:"2 rejected", Backlog:"5", Report:"sales.csv", Cookies:"lang=pt\ntheme=dark", Columns:"Ana\nLisboa", Shipping:"1350",
-  Export:"name,city", Snapshot:"18\n25", Prices:"2", Batches:"3\n3\n4", Invoice:"1000", Release:"1.5"
+  Export:"name,city", Snapshot:"18\n25", Prices:"2", Batches:"batches = 3\n#0: A B C\n#1: D E F\n#2: G H I J", Invoice:"due: 1000\ndue: 0\n[21] discount outside invoice total"
 };
 const scenarios = read("translations/scenarios.txt").split("\n").map(line=>{
   const [key,...labels] = line.split("|");
   const [first,group,id,name] = key.split(" ");
   const file = name+".moi";
-  const args = name==="Report" ? ["--report","sales.csv"] : [];
+  const args = name==="Report" ? ["--report","sales.csv"] : name==="Batches" ? [..."ABCDEFGHIJ"] : [];
   assert(labels.length===6 && labels.every(Boolean) && ids.includes(id),key);
   const output = run("examples/"+file,args);
   assert.equal(output,expected[name],file);
-  return {first,group,id,labels,file,code:source("examples/"+file),output:escape(output),args};
+  return {first,group,id,labels,file,code:read("examples/"+file),output:escape(output),args};
 });
-function invoiceProject() {
+function invoiceProjectCode(annotate) {
   const root="examples/C34/";
   const files=["moislang.properties","pricing/Invoice.moi","Main.moi"];
   const tree="C34/\n├── moislang.properties\n├── Main.moi\n└── pricing/\n    └── Invoice.moi";
   const block=(name,text)=>'<pre data-file="'+name+'"><code>'+escape(text)+'</code></pre>';
-  const code=block("C34/",tree)+files.map(name=>block(name,read(root+name))).join("");
+  return block("C34/",tree)+files.map(name=>block(name,annotate(read(root+name)))).join("");
+}
+function invoiceProject() {
+  const root="examples/C34/";
   const args={cwd:root,encoding:"utf8",timeout:60000};
   execFileSync("moil",["check","Main.moi"],args);
   const output=execFileSync("moil",["run","Main.moi"],args).trim();
   assert.equal(output,"750");
-  return {code,output,searchText:files.map(name=>read(root+name)).join("\n")};
+  const code=invoiceProjectCode(text=>text);
+  return {code,output,searchText:code};
 }
 
+const runs=JSON.parse(read("examples/runs.json"));
+runs["57"].lines=[String(read("examples/C57.moi").split("\n").length)];
+function runLesson(id) {
+  const file="C"+id+".moi";
+  const {args=[],lines,unordered}=runs[id];
+  const output=run(file,args,"examples");
+  if(unordered) assert.deepEqual(output.split("\n").sort(),lines.toSorted(),file);
+  else assert.equal(output,lines.join("\n"),file);
+  return {args,output};
+}
+
+const terminalChecks=JSON.parse(read("examples/terminal/checks.json"));
 const lessons = ids.map(id => {
   const file = "book/" + id + ".txt";
   const table = read(file).split("\n").map(line => line.split("|"));
-  if (Number(id)<=23) return apiGuide(id,table);
+  if (Number(id)<=23) return apiGuide(id,table,runLesson(id));
+  if (terminalChecks[id]) {
+    assert.equal(table.length,2,file);
+    assert(table.every(row=>row.length===6 && row.every(Boolean)),file);
+    const n=Number(id);
+    const packages=n>=70 && n<=74;
+    const stages=packages ? read("examples/terminal/packages.sh").split(/^# 7[0-4]$/m) : [];
+    const commands=packages ? stages.slice(0,n-68).map(s=>s.trim()) :
+      read("examples/terminal/"+id+".sh").split("\n\n");
+    assert.equal(commands.length,packages?n-68:3,id);
+    const area=[64,75,76].includes(n);
+    if(id==="75") runLesson("75");
+    return {id,table,terminal:{commands,packages,area}};
+  }
   assert.equal(table.length,10,file);
   table.forEach((row,i) => {
     assert.equal(row.length,6,file + " row " + i);
@@ -72,26 +101,55 @@ const lessons = ids.map(id => {
   if(id==="34") return {id,table,...invoiceProject()};
   const path = "examples/C" + id + ".moi";
   console.log("Checking",path);
-  const output = run(path);
-  return {id,table,code:source(path),output:escape(output) || "exit 0"};
+  const {args,output}=runLesson(id);
+  return {id,table,code:read(path),args,output:escape(output) || "exit 0"};
 });
 
 const diagram = n => {
-  if ([3,7,75,76,77].includes(n)) return ["Main.moi","moil build",n===77?"main.wasm":n===75?"app":"main.mlbc",n===77?"WebAssembly":n===75?"OS":"VM"];
-  if ([4,8,69,70,71,72,73,74].includes(n)) return ["mpkg add","Registry","index",".moipkg","mpkg check"];
-  if ([36,37,38,39,40,41,42].includes(n)) return ["stack · main","ref","heap · object","field"];
-  if (n===20) return ["f(3)","f(2)","f(1)","f(2)","f(3)"];
-  if ([22,24,49,50,51,52].includes(n)) return ["[1, 2, 3]","filter > 1","[2, 3]","× 2","[4, 6]"];
-  if ([58,59].includes(n)) return ["main","A + B","join","main"];
+  if (n===77) return ["C77.moi","moil build C77.moi --wasm -o sum.wasm","sum.wasm","WebAssembly"];
+  if (n===52) return ["[-2, 3, 3, 5]","filter → [3, 3, 5]","distinct → [3, 5]","limit(2)","[6, 10]","sum → 16"];
   return [];
 };
 const diag = '<pre data-file="Missing.moi"><code>'+source("examples/errors/Missing.moi")+'</code></pre><samp>MOISL4012 · type does not satisfy declared contract</samp>';
 const fix = '<pre data-file="Fixed.moi"><code>'+source("examples/errors/Fixed.moi")+'</code></pre>';
+// Localize whole comment lines only. Never rewrite identifiers or strings.
+const projects=read("translations/projects.txt").split("\n").map(row=>row.split("|"));
+for(const project of projects) assert(project.length===7 && project.every(Boolean),project[0]);
+const variations=JSON.parse(read("examples/variations.json"));
+const comments=new Map();
+for(const line of read("translations/comments.txt").split("\n")) {
+  const row=line.split("|");
+  assert(row.length===locales.length && row.every(Boolean),line);
+  assert(!comments.has(row[1]),row[1]);
+  comments.set(row[1],row);
+}
 for (const [col, lang] of locales.entries()) {
+  const annotate=code=>code.replace(/^( *\/\/ )([^\n]+)/gm,(_,prefix,text)=>{
+    assert(comments.has(text),"Missing translation for "+text);
+    return prefix+comments.get(text)[col];
+  });
+  const annotated=code=>escape(annotate(code));
   const u = Object.fromEntries(rows.map(r=> {
     assert(r.length===7 && r[col+1],r[0]);
     return [r[0],r[col+1]];
   }));
+  function practice(id) {
+    const project=projects.findLast(([start])=>start<=id)[col+1];
+    const variant=variations[id];
+    let exercise="";
+    if(variant) {
+      const {before,after,output,status}=variant;
+      const file=id==="34"?"Main.moi":"C"+id+".moi";
+      const cli=runs[id]?.args?.join(" ")===before;
+      const command=cli ? "moil run "+file+" "+after : "moil run "+file;
+      exercise='<h2 id="experiment">'+u.experiment+'</h2><p>'+(cli?u.changeArgs:u.changeCode)+'</p>';
+      if(!cli) exercise+='<p><code>'+escape(before)+'</code> →</p><pre data-file="'+file+'"><code>'+escape(after)+'</code></pre>';
+      exercise+='<pre data-file="Terminal"><code>'+escape(command)+'</code></pre>'+
+        '<details><summary>'+u.observed+'</summary><samp>'+escape(output+(output?"\n":"")+"exit "+status)+'</samp></details>';
+    }
+    return exercise+'<h2 id="project-task">'+u.create+'</h2><p>'+inline(project)+'</p>';
+  }
+  const predict='<p class="predict">'+u.predict+'</p>';
   const build = "build/" + lang + "/";
   const dist = "dist/" + lang + "/";
   const path = part => lang + "/" + part;
@@ -109,9 +167,10 @@ for (const [col, lang] of locales.entries()) {
     assert(u[group] && (first==="-" || groups[first]==="-") && !demos[id],group);
     const label = inline(labels[col]);
     if(first!=="-") groups[first] = '<summary>'+u[group]+'</summary><a class="scenario" href="'+href(id)+'#scenario">'+label+'</a>';
-    demos[id] = '<h2 id="scenario">'+label+'</h2><pre data-file="'+file+'"><code>'+code+'</code></pre>'+
+    demos[id] = '<h2 id="scenario">'+label+'</h2><pre data-file="'+file+'"><code>'+annotated(code)+'</code></pre>'+
       '<pre data-file="Terminal"><code>'+["moil run",file,...args].join(" ")+'</code></pre><samp>'+output+'</samp>';
   }
+  groups[69]='<summary>'+u.v7+'</summary><a class="scenario" href="'+href("71")+'#scenario">'+title("71")+'</a>';
   lines(build+"groups",groups);
   const alphabetical=ids.slice().sort((a,b)=>title(a).localeCompare(title(b),lang));
   put(build+"indexes",'<details class="chapterIndex"><summary>'+u.alphabetical+'</summary>'+
@@ -139,19 +198,37 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
   put(build+"81",`<p class="lead">${u.install}</p>
 <label class="packageSearch"><input type="search" id="query" maxlength="128" placeholder="${u.find}" aria-label="${u.find}"></label>
 <p id="status" role="status">${u.loading}</p><div id="results"></div><button id="more" hidden>${u.more}</button><button id="retry" hidden>${u.retry}</button>
-<pre data-file="Terminal"><code>mpkg search</code></pre>${link(href("74"),u.guide+" →")}`);
+<h2>${u.steps}</h2><ol class=steps><li>${u.find}<pre data-file="Terminal"><code>mpkg search</code></pre></li><li>${link(href("70"),title("70"))}</li><li>${link(href("71"),title("71"))}</li></ol>`);
   put(build+"82",'<p>'+u.status+'</p>'+[[148,"10"],[149,"46"],[165,"74"],[150,"79"]].map(([issue,id])=>'<p>'+link("https://github.com/moislang/moil/issues/"+issue,"#"+issue+" · "+title(id)+" ↗")+'</p>').join(""));
   const links = lessons.filter(row=>row.api).map(({id,api})=>'<p>'+link(href(id),title(id))+' · <code>'+api.type+'</code></p>').join("");
-  put(build+"83",'<h2 id="library">'+u.v5+'</h2><p>'+u.visibility+'</p><label class="packageSearch"><input type="search" id="apiSearch" placeholder="'+u.apiSearch+'" aria-label="'+u.apiSearch+'"></label><p id="apiCount" role="status"></p><div id="apiIndex"></div><h2>'+u.integration+'</h2>'+links+'<h2>'+u.ref+'</h2>'+glossary.map(t=>"<p><code>"+t[0]+"</code> · "+t[col+1]+"</p>").join("")+'<p>'+u.note+'</p>'+[["moil check · run · build","76"],["mpkg new · add · search","70"],["class · struct","25"],["interface","29"],["T · T[]","32"],["package · import","34"],["MOISL4012","44"],["moil test","60"],["--wasm","77"]].map(([term,id])=>'<p>'+link(href(id),title(id))+' <code>'+term+'</code></p>').join(""));
+  const referenceDemo=lessons.find(row=>row.id==="20");
+  put(build+"83",'<h2 id="library">'+u.v5+'</h2><p>'+u.visibility+'</p><p>'+u.tryApi+'</p><label class="packageSearch"><input type="search" id="apiSearch" placeholder="'+u.apiSearch+'" aria-label="'+u.apiSearch+'"></label><p id="apiCount" role="status"></p><div id="apiIndex"></div><h2>'+u.integration+'</h2>'+links+'<h2>'+title(referenceDemo.id)+'</h2>'+renderGuide(referenceDemo.api,u,escape,link,annotate)+'<h2>'+u.ref+'</h2>'+glossary.map(t=>"<p><code>"+t[0]+"</code> · "+t[col+1]+"</p>").join("")+'<p>'+u.note+'</p>'+[["moil check · run · build","76"],["mpkg new · add · search","70"],["class · struct","25"],["interface","29"],["T · T[]","32"],["package · import","34"],["MOISL4012","44"],["moil test","60"],["--wasm","77"]].map(([term,id])=>'<p>'+link(href(id),title(id))+' <code>'+term+'</code></p>').join(""));
   const index = [];
-  for (const { id,table,code,output,api,searchText } of lessons) {
+  for (const { id,table,code,output,api,terminal,args,searchText } of lessons) {
     const n=Number(id), body=table.map(row=>row[col]);
+    if(terminal) {
+      dir("dist/"+href(id));
+      const {commands,packages,area}=terminal;
+      const block=(name,text)=>'<pre data-file="'+name+'"><code>'+escape(text)+'</code></pre>';
+      let guide='<p class="lead">'+inline(body[1])+'</p><h2 id="example">'+u.steps+'</h2>';
+      if(n===79) guide+='<p>'+link("https://github.com/moislang/moidoks/actions/runs/52095519071","Moi contributions ↗")+'</p>';
+      if(area) guide+='<p>'+u.saveExample+' <code>C75.moi</code></p>'+block("C75.moi",annotate(read("examples/C75.moi")));
+      if(packages || n===79) guide+='<p>'+u.packageSteps+'</p>';
+      guide+='<ol class=steps>'+commands.map((command,i)=>
+        '<li>'+(packages?(i===0?"mpkg · 3d96b0e":title(String(69+i))):u.step+' '+(i+1))+block("Terminal",command)+'</li>').join("")+'</ol>';
+      guide+='<h2 id="exercises">'+u.exercises+'</h2>'+terminalChecks[id].map(([probe,result])=>
+        '<section class=challenge><p><code>'+escape(probe)+'</code> → ?</p><details><summary>'+u.answer+'</summary><samp>'+escape(result)+'</samp></details></section>').join("");
+      if(n===71) guide='<div id="scenario">'+guide+'</div>';
+      lines(build+n,[id,predict+guide+practice(id)]);
+      index.push([id,body[0],body.join(" ")+" "+commands.join(" ").replaceAll("\n"," ")]);
+      continue;
+    }
     if (api) {
       dir("dist/"+href(id));
-      let guide = '<p class="lead">'+inline(body[1])+'</p>'+(demos[id] || "")+renderGuide(api,u,escape,link);
+      let guide = '<p class="lead">'+inline(body[1])+'</p>'+renderGuide(api,u,escape,link,annotate)+(demos[id] || "");
       if(n===4) guide += '<p>'+link("https://github.com/moislang/packaging/blob/main/sdk.md","Moi SDK ↗")+'</p>';
-      lines(build+n,[id,guide]);
-      index.push([id,body[0],body.join(" ")+" "+api.signature+" "+api.fixture]);
+      lines(build+n,[id,predict+guide+practice(id)]);
+      index.push([id,body[0],body.join(" ")+" "+api.signature+" "+api.code]);
       continue;
     }
     const fields=body.flatMap(s=>s.split("~")).map(inline);
@@ -160,24 +237,39 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
     const flow = diagram(n);
     let extra = flow.length ? '<section class="flow"><h3>'+u.step+'</h3><div>'+flow.map(s=>'<span>'+escape(s)+'</span>').join("")+'</div></section>' : "";
     extra = (demos[id] || "") + extra;
+    if(n===58) {
+      for(const [args,expected] of [[["A","B"],"batches = 2\n#0: A\n#1: B"],[[],"batches = 0"]]) {
+        const output=run("examples/Batches.moi",args);
+        assert.equal(output,expected);
+        extra+='<pre data-file="Terminal"><code>'+["moil run Batches.moi",...args].join(" ")+'</code></pre><samp>'+escape(output)+'</samp>';
+      }
+    }
     if ([29,44].includes(n)) extra += '<h2 id="diagnostic">'+u.diagnostic+'</h2>'+diag+'<p>'+u.diagnose+'</p>'+fix;
-    if (n===77) extra += '<section id="lab"><h2>'+u.lab+'</h2><p>'+u.trace+'</p><label>'+u.limit+' <input id="limit" type="range" min="0" max="50" value="6"><output id="n">6</output></label><p id="sum" aria-live="polite"></p></section>';
+    if (n===77) extra += '<pre data-file="Terminal"><code>moil build C77.moi --wasm -o sum.wasm</code></pre><section id="lab"><h2>'+u.lab+'</h2><p>'+u.trace+'</p><label>'+u.limit+' <input id="limit" type="range" min="0" max="50" value="6"><output id="n">6</output></label><p id="sum" aria-live="polite"></p></section>';
     const terms = glossary.filter(t=>code.split(/[^A-Za-z0-9_]+/).includes(t[0]));
     extra += '<details class="terms"><summary>'+u.ref+' · '+(n===34?'Main.moi':'C'+id+'.moi')+'</summary>'+terms.map(t=>'<p><code>'+t[0]+'</code> '+t[col+1]+'</p>').join("")+'</details>';
     if (n===78 || n===80) {
       const func = n===78 ? "position" : "progress";
       const params = n===78 ? "3, 4" : "2, 3";
-      if (n===80) extra += '<pre data-file="Progress.moi"><code>'+escape(cli)+'</code></pre><pre data-file="Terminal"><code>moil run Progress.moi done done todo</code></pre><samp>66%</samp>';
+      if (n===80) extra += '<pre data-file="Progress.moi"><code>'+annotated(cli)+'</code></pre><pre data-file="Terminal"><code>moil run Progress.moi done done todo</code></pre><samp>66%</samp>';
       extra += '<pre data-file="Terminal"><code>moil build C'+id+'.moi --wasm -o '+func+'.wasm</code></pre>'+
         '<pre data-file="JavaScript"><code>'+escape('const response = await fetch("./'+func+'.wasm")\\nconst { instance } = await WebAssembly.instantiate(\\n    await response.arrayBuffer()\\n)\\nconsole.log(instance.exports.'+func+'('+params+'))').replaceAll('\\n','&#10;')+'</code></pre>'+
         '<section id="project"><h2>'+u.lab+'</h2><label>'+func+'<input id="value" type="range" min="0" max="10" value="2"></label><label>'+u.limit+'<input id="bound" type="range" min="0" max="10" value="3"></label><output id="result"></output></section>';
     }
-    if (n===74) extra += '<p>'+link("https://github.com/moislang/registry/blob/main/PUBLISHING.md",u.guide+" ↗")+'</p>';
-    lines(build+n,[id,minutes,...fields,code,output,extra || " "]);
+    lines(build+n,[id,minutes,...fields,n===34?invoiceProjectCode(annotate):annotated(code),output,extra || " ",args?.length?" "+args.join(" "):"-",predict,practice(id)]);
     index.push([id,body[0],body.join(" ")+" "+(searchText ?? read("examples/C"+id+".moi"))]);
   }
   for(const {id,group,labels,file} of scenarios) index[Number(id)-1][2] += " "+u[group]+" "+labels[col]+" "+read("examples/"+file);
   const examples = {};
+  for(const {id,code} of lessons) if(code) {
+    for(const [,name] of code.matchAll(/import (moilang\.library\.[A-Za-z0-9_.]+)/g)) {
+      if(!name.endsWith(".Console")) examples[name] ??= [id,title(id),"example"];
+    }
+  }
+  for(const {id,api} of lessons) if(api) {
+    const name="moilang.library."+api.path.slice(0,-4).replaceAll("/",".");
+    examples[name]=[id,title(id),"source"];
+  }
   for(const {id,file,labels} of scenarios) {
     const imports=read("examples/"+file).matchAll(/^import (moilang\.library\..+)$/gm);
     for(const [,name] of imports) if(!name.endsWith(".Console")) examples[name]=[id,labels[col]];

@@ -1,0 +1,20 @@
+package settings
+import moilang.library.net.address.Port
+import moilang.library.io.Console
+
+func main(): int {
+    // Check configured ports and both boundaries.
+    let candidates = [0, 8080, 65536, 65535]
+    for i in candidates.len() {
+        let port = Port()
+
+        // Use the number only after validation.
+        if port.initialize(candidates[i]) {
+            Console.printline("valid number: ${port.value()}")
+        } else {
+            Console.printline("out of range: ${candidates[i]}")
+        }
+    }
+
+    return 0
+}

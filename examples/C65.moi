@@ -1,4 +1,5 @@
-package lesson
+package compute
+import moilang.library.io.Console
 
 interface Rate {
     method cost(units: int): int
@@ -13,13 +14,18 @@ class Member : Rate {
 }
 
 func bill(rate: Rate, units: int): int {
+    // Reject negative hours before applying a rate.
     if units < 0 { return -1 }
     return rate.cost(units)
 }
 
 func main(): int {
-    if bill(Standard(), 2) != 6 { return 1 }
-    if bill(Member(), 2) != 4 { return 2 }
-    if bill(Member(), -1) != -1 { return 3 }
+    // Compare plans for the same compute time.
+    let hours = 6
+    let regular = bill(Standard(), hours)
+    let member = bill(Member(), hours)
+    Console.printline("standard: ${regular}, member: ${member}")
+    Console.printline("saving: ${regular - member}")
+
     return 0
 }

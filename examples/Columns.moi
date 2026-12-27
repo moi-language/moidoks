@@ -4,11 +4,18 @@ import moilang.library.database.Row
 import moilang.library.database.SqlValue
 
 func main(): int {
+    // Two columns share the same name.
     let row = Row()
     row.add("name", SqlValue.text("Ana"))
     row.add("name", SqlValue.text("Lisboa"))
-    if row.getString("name").isSuccess() { return 1 }
+    if row.getString("name").isSuccess() {
+        Console.printline("error: ambiguous name unexpectedly resolved")
+        return 1
+    }
+
+    // Read by position to avoid ambiguity.
     Console.printline(row.at(0).valueOr(SqlValue.nullValue()).asText().valueOr("?"))
     Console.printline(row.at(1).valueOr(SqlValue.nullValue()).asText().valueOr("?"))
+
     return 0
 }

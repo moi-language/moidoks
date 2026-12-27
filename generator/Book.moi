@@ -40,13 +40,15 @@ func section(id: string, title: string): string {
 func lesson(u: string[], f: string[]): string {
     var text = "<div class=label>" + u[16] + " " + f[0] + " / 80 · " + f[1] + " " + u[62] + "</div>"
     text = text + "<h1>" + f[2] + "</h1><p class=lead>" + f[3] + "</p>"
-    text = text + section("example",u[17])
+    text = text + f[24] + section("example",u[17])
     var entry = "C" + f[0] + ".moi"
     if f[0] == "34" {
         entry = "Main.moi"
         text = text + f[20]
     } else { text = text + block(entry,f[20]) }
-    text = text + block("Terminal","moil check " + entry + "&#10;moil run " + entry) + "<samp>" + f[21] + "</samp>"
+    var command = "moil run " + entry
+    if f[23] != "-" { command = command + f[23] }
+    text = text + block("Terminal","moil check " + entry + "&#10;" + command) + "<samp>" + f[21] + "</samp>"
     text = text + section("steps",u[18]) + "<ol class=steps>"
     var i = 4
     while i < 7 {
@@ -67,7 +69,7 @@ func lesson(u: string[], f: string[]): string {
         level = level + 1
         i = i + 3
     }
-    return text + "<button id=read aria-pressed=false>" + u[30] + "</button>"
+    return text + f[25] + "<button id=read aria-pressed=false>" + u[30] + "</button>"
 }
 
 func main(): int {
@@ -123,10 +125,10 @@ func main(): int {
         } else if i <= 80 {
             title = titles[i]
             let f = lines(base+"${i}")
-            if f.len() != 23 && f.len() != 2 { return 2 }
+            if f.len() != 26 && f.len() != 2 { return 2 }
             path = "book/" + f[0] + "/"
             root = "../../../"
-            if i <= 23 {
+            if f.len() == 2 {
                 body = "<div class=label>" + u[16] + " " + f[0] + " / 80</div><h1>" + title + "</h1>" + f[1]
                 body = body + "<button id=read aria-pressed=false>" + u[30] + "</button>"
             } else { body = lesson(u,f) }

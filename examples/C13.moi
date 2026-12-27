@@ -1,0 +1,23 @@
+package network
+import moilang.library.net.address.IpAddress
+import moilang.library.binary.ByteBuffer
+import moilang.library.io.Console
+
+func main(): int {
+    let ip = IpAddress()
+
+    // One byte cannot represent an IPv6 address.
+    if !ip.initializeV6(ByteBuffer([1])) {
+        Console.printline("incomplete address")
+    }
+
+    // Encode ::1 in sixteen bytes.
+    let loopback = ByteBuffer([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1])
+    if !ip.initializeV6(loopback) {
+        Console.printline("error: invalid IPv6 loopback")
+        return 1
+    }
+    Console.printline("IPv${ip.addressFamily()}: ${ip.byteCount()} bytes")
+
+    return 0
+}

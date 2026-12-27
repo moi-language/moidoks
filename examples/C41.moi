@@ -1,8 +1,11 @@
-package demo
+package metrics
+import moilang.library.io.Console
 
 class Window {
     private var readings: int[]
+
     public constructor() { readings = [] }
+
     public method record(value: int): int {
         readings.push(value)
         return readings.len()
@@ -10,13 +13,18 @@ class Window {
 }
 
 func sample(): int {
+    // Each collection starts with an empty window.
     let window = Window()
     window.record(8)
     return window.record(9)
 }
 
 func main(): int {
-    if sample() != 2 { return 1 }
-    if sample() != 2 { return 2 }
+    // Compare two independent sampling periods.
+    let morning = sample()
+    let evening = sample()
+    Console.printline("samples: AM ${morning}, PM ${evening}")
+    Console.printline("daily total: ${morning + evening}")
+
     return 0
 }

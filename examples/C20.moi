@@ -1,0 +1,20 @@
+package shipping
+import moilang.library.database.Row
+import moilang.library.database.SqlValue
+import moilang.library.io.Console
+
+func main(): int {
+    // Store shipping data by column name.
+    let row = Row()
+    row.add("city", SqlValue.text("Salvador"))
+    row.add("state", SqlValue.text("BA"))
+
+    // Supply a fallback for the missing district.
+    let city = row.getString("city").valueOr("?")
+    let state = row.getString("state").valueOr("?")
+    let district = row.getString("district").valueOr("unspecified")
+    Console.printline("${city} / ${state}")
+    Console.printline("district: " + district)
+
+    return 0
+}

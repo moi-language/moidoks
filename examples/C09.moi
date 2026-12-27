@@ -1,0 +1,28 @@
+package printer
+import moilang.library.io.stream.MemoryStream
+import moilang.library.io.stream.BufferedBlockWriter
+import moilang.library.io.Console
+
+func main(): int {
+    // The destination only holds one byte at a time.
+    let stream = MemoryStream(1)
+    let writer = BufferedBlockWriter(stream, 2)
+    if writer.writeBlock([65, 66], 0, 2) != 2 {
+        Console.printline("error: incomplete print job")
+        return 1
+    }
+    if !writer.flush() {
+        Console.printline("buffer full")
+    }
+
+    // Free space and flush only the queued suffix.
+    let first = stream.readByte()
+    if !writer.flush() {
+        Console.printline("error: cannot flush pending byte")
+        return 2
+    }
+    let second = stream.readByte()
+    Console.printline("printed: " + bytesText([first, second]))
+
+    return 0
+}

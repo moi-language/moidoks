@@ -1,4 +1,5 @@
-package lesson
+package traffic
+import moilang.library.io.Console
 
 func add(a: int, b: int): int { return a + b }
 func maxValue(a: int, b: int): int {
@@ -7,6 +8,7 @@ func maxValue(a: int, b: int): int {
 }
 
 func reduce(data: int[], seed: int, combine: func(int, int) -> int): int {
+    // The supplied function determines how values accumulate.
     var value = seed
     var i = 0
     while i < data.len() {
@@ -17,8 +19,12 @@ func reduce(data: int[], seed: int, combine: func(int, int) -> int): int {
 }
 
 func main(): int {
-    if reduce([4, 1], 0, add) != 5 { return 1 }
-    if reduce([4, 1], 0, maxValue) != 4 { return 2 }
-    if reduce([-7, -2], -9, maxValue) != -2 { return 3 }
+    // Compute total traffic and daily peak from one series.
+    let output = [4, 1, 7, 3]
+    let total = reduce(output, 0, add)
+    let peak = reduce(output, output[0], maxValue)
+    Console.printline("transfer: ${total} GB")
+    Console.printline("peak day: ${peak} GB")
+
     return 0
 }

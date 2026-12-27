@@ -1,0 +1,28 @@
+package attachments
+import moilang.library.runtime.files.CheckedFiles
+import moilang.library.io.Console
+
+func main(): int {
+    let files = CheckedFiles()
+
+    // Inspect size before reading the contents.
+    let metadata = files.metadata("C07.moi")
+    if metadata.ifError(e -> Console.printline(e.message())) {
+        return 2
+    }
+    let info = metadata!
+    if !info.isFile() {
+        Console.printline("error: attachment must be a regular file")
+        return 1
+    }
+
+    // Accept attachments from 1 to 1024 bytes.
+    let budget = 1024
+    if info.sizeBytes <= 0 || info.sizeBytes > budget {
+        Console.printline("attachment refused")
+    } else {
+        Console.printline("ready: C07.moi (up to 1 KiB)")
+    }
+
+    return 0
+}

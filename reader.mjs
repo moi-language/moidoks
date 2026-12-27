@@ -194,7 +194,7 @@ if ($("#apiSearch")) {
     intro.append(element("strong",header),description(doc));
     item.append(intro,code,anchor(source,"GitHub ↗"));
     const example=data.examples[module];
-    if(example) item.append(anchor(path(example[0])+"#scenario",example[1]+" →"));
+    if(example) item.append(anchor(path(example[0])+"#"+(example[2] || "scenario"),example[1]+" →"));
     for(const {signature,doc,note,number} of members) {
       const method=signature.match(/\b(?:method (\w+)|constructor)(?:<[^()]*>)?\((.*)\)(?:: (.+))?$/);
       if(!method && !doc) continue;

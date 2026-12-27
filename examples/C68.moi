@@ -1,9 +1,11 @@
 package lesson
 import moilang.library.runtime.process.ProcessArguments
 import moilang.library.io.Console
+import moilang.library.core.Error
 import moilang.library.text.Strings
 
 func count(args: string[]): int {
+    // Use the first argument as the filter.
     if args.len() < 2 || args[0] == "" { return -1 }
     var i = 1
     var hits = 0
@@ -14,10 +16,18 @@ func count(args: string[]): int {
     return hits
 }
 
+class FilterError : Error {
+    public method code(): int {
+        return 4
+    }
+
+    public method message(): string {
+        return "usage: C68 prefix word..."
+    }
+}
+
 func main(): int {
-    if count(["a", "ab", "ax", "b"]) != 2 { return 1 }
-    if count(["b", "B"]) != 0 { return 2 }
-    if count(["", "abc"]) != -1 { return 3 }
+    // Distinguish a help request from an invalid filter.
     let args = ProcessArguments.all()
     if args.len() == 0 {
         Console.printline("usage: C68 prefix word...")
@@ -25,9 +35,11 @@ func main(): int {
     }
     let result = count(args)
     if result < 0 {
-        Console.printline("usage: C68 prefix word...")
-        return 4
+        let reason = FilterError()
+        Console.printline("error: " + reason.message())
+        return reason.code()
     }
     Console.printline(result)
+
     return 0
 }

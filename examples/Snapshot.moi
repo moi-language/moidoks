@@ -13,10 +13,16 @@ func snapshot<T>(values: T[]): T[] {
 
 func main(): int {
     var readings = [18, 21]
+
+    // Save a copy before editing the readings.
     let saved = snapshot<int>(readings)
     readings[0] = 25
-    if saved[0] != 18 { return 1 }
+    if saved[0] != 18 {
+        Console.printline("error: snapshot changed with the live readings")
+        return 1
+    }
     Console.printline(saved[0])
     Console.printline(readings[0])
+
     return 0
 }

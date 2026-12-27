@@ -1,12 +1,19 @@
-package demo
+package backup
+import moilang.library.io.Console
 
 func sum(values: int[], n: int): int {
+    // An empty prefix stops the recursion.
     if n == 0 { return 0 }
     return values[n - 1] + sum(values, n - 1)
 }
 
 func main(): int {
+    // Sum the incremental backups required for each restore.
     let values = [2, 4, 6]
-    if sum(values, values.len()) != 12 { return 1 }
+    for stage in values.len() {
+        let mb = sum(values, stage + 1)
+        Console.printline("checkpoint ${stage + 1}: ${mb} MB")
+    }
+
     return 0
 }

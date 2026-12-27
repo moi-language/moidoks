@@ -1,4 +1,5 @@
-package demo
+package packages
+import moilang.library.io.Console
 
 interface ProcessorArchitecture {
     method code(): int
@@ -9,7 +10,15 @@ class Known : ProcessorArchitecture {
 }
 
 func main(): int {
+    // Read the target declared by the package.
     let cpu: ProcessorArchitecture = Known()
-    if cpu.code() != 64 { return 1 }
+    if cpu.code() != 64 {
+        Console.printline("unsupported target")
+        return 1
+    }
+
+    // Build the filename only for the supported target.
+    Console.printline("archive: tools-${cpu.code()}bit.zip")
+
     return 0
 }

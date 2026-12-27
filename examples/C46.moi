@@ -1,4 +1,5 @@
-package lesson
+package config
+import moilang.library.io.Console
 import moilang.library.text.Strings
 
 func marker(line: string): int {
@@ -6,8 +7,18 @@ func marker(line: string): int {
 }
 
 func main(): int {
-    if marker("x=7") != 1 { return 1 }
-    if marker("=0") != 0 { return 2 }
-    if marker("abc") != -1 { return 3 }
+    // Include an empty key and a value containing an equals sign.
+    let lines = ["port=8080", "=missing", "debug", "tag=a=b"]
+    for i in lines.len() {
+        let split = marker(lines[i])
+
+        // Skip lines with no key before the separator.
+        if split <= 0 {
+            Console.printline("skip: ${lines[i]}")
+        } else {
+            Console.printline("key length: ${split} in ${lines[i]}")
+        }
+    }
+
     return 0
 }

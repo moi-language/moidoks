@@ -1,0 +1,29 @@
+package framing
+import moilang.library.io.stream.MemoryStream
+import moilang.library.io.stream.LimitedReader
+import moilang.library.io.stream.Reader
+import moilang.library.io.Console
+
+func main(): int {
+    // The first two bytes declare the expected size.
+    let stream = MemoryStream(3)
+    stream.writeBlock([0, 128, 255], 0, 3)
+    let source: Reader<int> = stream
+
+    // Limit the reader to the header to preserve the payload.
+    let reader = LimitedReader<int>(source, 2)
+    let buffer = [0, 0, 0]
+    let read = reader.readBlock(buffer, 0, 3)
+    if read != 2 {
+        Console.printline("error: truncated two-byte header")
+        return 1
+    }
+
+    // Decode the most significant byte first.
+    let length = buffer[0] * 256 + buffer[1]
+    Console.printline("declared length: ${length}")
+    Console.printline("header exhausted: ${reader.readBlock(buffer, 0, 1)}")
+    Console.printline("first payload byte: ${stream.readByte()}")
+
+    return 0
+}

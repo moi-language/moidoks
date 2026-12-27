@@ -1,0 +1,22 @@
+package inventory
+import moilang.library.net.address.IpAddress
+import moilang.library.io.Console
+
+func main(): int {
+    // Build an address reserved for documentation.
+    let ip = IpAddress()
+    if !ip.initializeV4(192, 0, 2, 1) {
+        Console.printline("error: invalid IPv4 address")
+        return 1
+    }
+
+    // Omit the last octet in the access log.
+    var masked = ""
+    for i in ip.byteCount() - 1 {
+        masked = masked + "${ip.byteAt(i)}."
+    }
+    Console.printline("log: " + masked + "x")
+    Console.printline("outside address: ${ip.byteAt(4)}")
+
+    return 0
+}

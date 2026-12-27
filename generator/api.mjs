@@ -34,10 +34,13 @@ function membersOf(lines,start) {
   return members;
 }
 
-export function apiGuide(id,table) {
-  assert.equal(table.length,3,id);
-  const [module,fixture,method,begin,end] = table.shift()[0].split(" ");
-  assert(table.every(row => row.length===6 && row.every(value=>value.trim())),id);
+export function apiGuide(id,table,example) {
+  const [module,method] = table.shift()[0].split(" ");
+  assert(table.length===2 && table.every(row => row.length===6 && row.every(value=>value.trim())),id);
+  const file = "C"+id+".moi";
+  const code = read("examples/"+file);
+  assert(code.includes("."+method+"("),file+" must use "+method);
+  const {output,args}=example;
   const type = module.split("/").at(-1);
   const path = module+".moi";
   const lines = read(library+"/"+path).split("\n");
@@ -48,28 +51,21 @@ export function apiGuide(id,table) {
   assert(focus,id);
   const start=focus.number-1;
   const docs=[documentation(lines,owner),focus.doc].filter(Boolean);
-  const name = fixture === "portableBlocks" ? "portableBlocks.test.moi" : "Main.moi";
-  const consumer = "fixtures/projects/"+fixture+"/"+name;
-  const sample = read(library+"/../"+consumer).split("\n");
-  assert(Number(begin)>=1 && Number(end)>=Number(begin) && Number(end)<=sample.length,id);
-  const linesOfCode = sample.slice(Number(begin)-1,Number(end));
-  const indent = Math.min(...linesOfCode.filter(s=>s.trim()).map(s=>s.length-s.trimStart().length));
-  const excerpt = linesOfCode.map(s=>s.slice(indent)).join("\n");
-  assert(!/\bRuntime\.|\bvmSocket/.test(excerpt),id);
-  const signature = "import moilang.library."+module.replaceAll("/",".")+"\n\n"+[focus,...api.filter(m=>m!==focus)].map(m=>m.signature).join("\n");
-  return {id,table,api:{fixture,type,path,signature,docs,excerpt,start,consumer,begin,end}};
+  const signature = "import moilang.library."+module.replaceAll("/",".")+"\n\n"+focus.signature;
+  return {id,table,api:{file,type,path,signature,docs,code,start,output,args}};
 }
 
-export function renderGuide(api,u,escape,link) {
-  const {fixture,type,path,signature,docs,excerpt,start,consumer,begin,end} = api;
-  const block = (label,code) => '<pre data-file="'+label+'"><code>'+escape(code)+'</code></pre>';
-
-  return '<h2 id="api">'+u.ref+' · '+type+'</h2>'+
-    docs.map(doc=>'<p class="apiDoc" lang="en">'+escape(doc)+'</p>').join("")+block("API",signature)+'<h2 id="source">'+u.source+'</h2>'+block(fixture+".moi",excerpt)+
-    '<p>'+link(origin+"library/"+path+"#L"+(start+1),type+".moi ↗")+'</p>'+
-    '<h2 id="integration">'+u.integration+'</h2><p>'+u.checkout+'</p>'+
-    block("Terminal","moil check bootstrap/"+consumer)+
-    '<p>'+link(origin+consumer+"#L"+begin+"-L"+end,fixture+" ↗")+'</p>';
+export function renderGuide(api,u,escape,link,annotate) {
+  const {file,type,path,signature,docs,code,start,output,args} = api;
+  const block = (label,text) => '<pre data-file="'+label+'"><code>'+escape(text)+'</code></pre>';
+  const commands = "moil check "+file+"\n"+["moil run",file,...args].join(" ");
+  return '<h2 id="source">'+u.steps+'</h2><ol class=steps>'+
+    '<li>'+u.saveExample+' <code>'+file+'</code>'+block(file,annotate(code))+'</li>'+
+    '<li id="integration">'+u.runExample+block("Terminal",commands)+'</li>'+
+    '<li>'+u.compareExample+'<samp>'+escape(output)+'</samp></li></ol>'+
+    '<h2 id="api">'+u.ref+' · '+type+'</h2>'+
+    docs.map(doc=>'<p class="apiDoc" lang="en">'+escape(doc)+'</p>').join("")+
+    block("API",signature)+'<p>'+link(origin+"library/"+path+"#L"+(start+1),type+".moi ↗")+'</p>';
 }
 
 function redirect(from,to) {
@@ -112,6 +108,7 @@ export function writeIndex() {
   for(const file of readdirSync(library,{recursive:true}).sort()){
     if(!file.endsWith(".moi")) continue;
     const path=file.replaceAll("\\","/");
+    if(path.startsWith("embedded/simulation/")) continue;
     const name=path.split("/").pop().slice(0,-4);
     const lines=read(library+"/"+file).split("\n");
     const start=lines.findIndex(s=>s.match(/^(?:public class|(?:public )?(?:struct|interface|trait|enum)) (\w+)/)?.[1]===name);

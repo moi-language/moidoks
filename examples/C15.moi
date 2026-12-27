@@ -1,0 +1,21 @@
+package preferences
+import moilang.library.net.http.HttpHeaders
+import moilang.library.io.Console
+
+func main(): int {
+    // Reject the invalid name before adding preferences.
+    let headers = HttpHeaders()
+    if !headers.add("Bad Name", "value") {
+        Console.printline("header rejected")
+    }
+    headers.add("Set-Cookie", "lang=pt")
+    headers.add("set-cookie", "theme=dark")
+
+    // Read repeated fields in arrival order.
+    let cookies = headers.values("SET-COOKIE")
+    for i in cookies.len() {
+        Console.printline("preference ${i + 1}: ${cookies[i]}")
+    }
+
+    return 0
+}

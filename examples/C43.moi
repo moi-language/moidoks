@@ -1,19 +1,37 @@
-package demo
+package sharding
+import moilang.library.core.Error
+import moilang.library.core.Result
+import moilang.library.core.Failure
+import moilang.library.core.Success
+import moilang.library.io.Console
 
-struct Ratio {
-    var ok: bool
-    var value: int
+class CapacityError : Error {
+    public method code(): int { return 41 }
+    public method message(): string { return "no nodes available" }
 }
 
-func divide(a: int, b: int): Ratio {
-    if b == 0 { return Ratio(false, 0) }
-    return Ratio(true, a / b)
+func divide(jobs: int, nodes: int): Result<int, CapacityError> {
+    // With no nodes available, avoid dividing by zero.
+    if nodes <= 0 { return Failure(CapacityError()) }
+    return Success(jobs / nodes)
+}
+
+func share(jobs: int, nodes: int): void {
+    // Distinguish unavailable capacity from an empty queue.
+    let portion = divide(jobs, nodes)
+    if !portion.isSuccess() {
+        let reason = portion.errorOr(CapacityError())
+        Console.printline("[${reason.code()}] " + reason.message())
+        return
+    }
+    Console.printline("${portion.valueOr(0)} each, ${jobs % nodes} left")
 }
 
 func main(): int {
-    let zero = divide(0, 5)
-    if !zero.ok || zero.value != 0 { return 1 }
-    let failure = divide(5, 0)
-    if failure.ok { return 2 }
+    // Compare no jobs, no nodes and a remainder.
+    share(0, 5)
+    share(5, 0)
+    share(17, 5)
+
     return 0
 }

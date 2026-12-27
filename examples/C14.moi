@@ -1,0 +1,35 @@
+package preview
+import moilang.library.net.address.IpAddress
+import moilang.library.net.address.SocketAddress
+import moilang.library.net.address.Port
+import moilang.library.io.Console
+
+func main(): int {
+    // Validate address and port separately.
+    let ip = IpAddress()
+    let port = Port()
+    if !ip.initializeV4(127, 0, 0, 1) {
+        Console.printline("error: invalid loopback address")
+        return 1
+    }
+    if !port.initialize(8080) {
+        Console.printline("error: port out of range")
+        return 2
+    }
+    let endpoint = SocketAddress()
+    if !endpoint.initialize(ip, port) {
+        Console.printline("error: incompatible address and port")
+        return 3
+    }
+
+    // Format the preview URL without connecting.
+    let host = endpoint.address()
+    var url = "http://"
+    for i in host.byteCount() {
+        if i > 0 { url = url + "." }
+        url = url + "${host.byteAt(i)}"
+    }
+    Console.printline(url + ":${endpoint.port().value()}/preview")
+
+    return 0
+}

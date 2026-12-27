@@ -1,10 +1,18 @@
-package demo
+package sync
+import moilang.library.io.Console
 
 func main(): int {
     var source = [4, 6]
+
+    // Record the count before ownership moves.
     let count = source.len()
+
+    // The destination queue now owns the files.
     var target = source
-    if target.len() != count { return 1 }
-    if target[0] + target[1] != 10 { return 2 }
+    let weight = target[0] + target[1]
+    Console.printline("received: ${count} files, ${weight} MB")
+    target.push(3)
+    Console.printline("after upload: ${target.len()} files")
+
     return 0
 }
