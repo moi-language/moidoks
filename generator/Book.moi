@@ -81,18 +81,32 @@ func main(): int {
     let paths = lines(base+"paths")
     if u.len() < 66 || titles.len() != 81 || paths.len() != 81 { return 1 }
     let top = bytesText(Files.readBytes(base+"header"))
-    var toc = ""
+    var toc = bytesText(Files.readBytes(base+"ownership"))
     let groups = lines(base+"groups")
-    if groups.len() != 81 { return 4 }
+    let sections = lines(base+"sections")
+    var nested = false
+    if groups.len() != 81 || sections.len() != 81 { return 4 }
     var i = 1
     while i <= 80 {
+        if nested && (groups[i] != "-" || sections[i] != "-") {
+            toc = toc + "</details>"
+            nested = false
+        }
         if groups[i] != "-" {
             if i > 1 { toc = toc + "</details>" }
             toc = toc + "<details>" + groups[i]
         }
+        if i == 46 {
+            toc = toc + "<a class=catalog href=\"" + lang + "/reference/#library\">" + u[59] + " →</a>"
+        }
+        if sections[i] != "-" {
+            toc = toc + "<details><summary>" + sections[i] + "</summary>"
+            nested = true
+        }
         toc = toc + link(paths[i],"${i}. " + titles[i])
         i = i + 1
     }
+    if nested { toc = toc + "</details>" }
     toc = toc + "</details>"
     let sidebar = "<aside id=topics><h2>" + u[8] + "</h2>" + toc + "<div id=bookmarks></div></aside>"
     let end = "</article><aside id=outline></aside></main><footer>MoiDoks · Moi + WebAssembly" + link("https://github.com/moislang/moidoks","GitHub ↗") + "</footer></body></html>"
@@ -105,7 +119,7 @@ func main(): int {
         if i == 0 {
             body = "<div class=hero><div><div class=label>" + u[5] + "</div><h1>" + u[4] + "<span>.</span></h1><p class=lead>" + u[6] + "</p>"
             body = body + "<div class=actions><a class=primary href=\"" + paths[1] + "\">" + u[7] + " →</a>" + link(lang+"/packages/",u[47]) + "</div></div><div id=drawing aria-hidden=true></div></div>"
-            body = body + section("contents",u[8]) + "<div class=volumes>" + toc + "</div>"
+            body = body + section("contents",u[8]) + "<div class=volumes>" + toc + "</div>" + bytesText(Files.readBytes(base+"indexes"))
         } else if i <= 80 {
             title = titles[i]
             let f = lines(base+"${i}")

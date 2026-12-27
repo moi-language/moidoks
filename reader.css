@@ -106,26 +106,16 @@ button:disabled{opacity:.55;cursor:default}
 .edition header{position:relative;z-index:2}
 @media(max-width:720px){.edition .lookup input{width:100%}.edition .lookup{min-width:0}}
 
-.packageTools {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
-.packageTools code {margin-right:auto}
-.packageTools button {font-size:.83em}
 #apiIndex {margin-bottom:2rem;border-block:1px solid var(--line)}
 #apiIndex details {overflow-wrap:anywhere}
-#apiIndex details details {margin-left:1.1rem;border-left:1px solid var(--line);padding-left:.65rem}
 #apiIndex summary {font:.92em/1.5 var(--mono);cursor:pointer;border-radius:6px}
 #apiIndex summary:hover {background:var(--hover)}
-#apiIndex summary small {float:right;color:var(--muted);font:normal .86em/1.75 var(--mono)}
-#apiIndex .packageFolder > summary {font-weight:600}
-.packageFolder > summary::before {content:"";display:inline-block;width:1.15em;height:.9em;margin-right:.55em;vertical-align:-.06em;background:var(--accent);clip-path:polygon(0 0,40% 0,54% 19%,100% 19%,100% 100%,0 100%)}
-.packageFolder[open] > summary::before {clip-path:polygon(0 0,40% 0,54% 19%,90% 19%,90% 30%,17% 30%,5% 93%,20% 40%,100% 40%,88% 100%,0 100%)}
 #apiIndex .apiType[open] {padding-bottom:1.25rem}
 #apiIndex .apiType[open] > summary {color:var(--accent);background:var(--tint)}
 .typeIntro {margin-top:.85rem;padding:1rem 1.15rem .6rem;background:var(--surface);border-radius:8px;border-left:3px solid var(--accent)}
 .typeIntro strong {font:600 .95em/1.5 var(--mono);color:var(--ink)}
 @media(max-width:600px){
-  #apiIndex details details {margin-left:.3rem;padding-left:.3rem}
   .packageTools code {width:100%}
-  #apiIndex summary small {float:none;margin-left:.5em}
   .typeIntro {padding:.75rem}
 }
 #apiIndex pre {margin:1rem 0 .5rem}
@@ -143,3 +133,14 @@ button:disabled{opacity:.55;cursor:default}
 #apiIndex details > a {display:block;margin:.4rem 0}
 .apiDoc p {margin:.2rem 0}
 .apiDoc code {overflow-wrap:anywhere}
+#topics details details,.volumes details details {margin-left:.75rem;border-left:1px solid var(--line);padding-left:.65rem}
+#topics a.catalog,.volumes a.catalog {color:var(--accent);font-weight:600}
+.apiFilter,.apiPager:not([hidden]) {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.8rem 0}
+.apiFilter select {max-width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:.4rem;border-radius:.4rem}
+.apiPager {justify-content:space-between;font-size:.9em}
+.apiPager button:disabled {opacity:.55;cursor:default}
+#apiIndex summary {padding:.65rem .4rem;font-weight:600}
+#apiIndex summary small {display:block;margin-left:1.25rem;color:var(--muted);font:normal .87em/1.55 var(--sans, sans-serif)}
+#topics details > summary::before,.volumes details > summary::before {content:"";display:inline-block;width:1em;height:.8em;background:var(--accent);margin-right:.45em;clip-path:polygon(0 0,40% 0,55% 22%,100% 22%,100% 100%,0 100%)}
+#topics details[open] > summary::before,.volumes details[open] > summary::before {clip-path:polygon(0 0,40% 0,55% 22%,90% 22%,90% 32%,15% 32%,5% 95%,20% 42%,100% 42%,88% 100%,0 100%)}
+.chapterIndex a {display:block;padding:.4rem 1rem;overflow-wrap:anywhere}

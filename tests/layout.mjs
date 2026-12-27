@@ -35,6 +35,11 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         "Overflow at " + width + " on " + page.url());
     };
+    await page.goto(base+"pt-br/guide/");
+    await check();
+    await page.getByText("Comece pelo Hello, world!").click();
+    await page.getByText("Capítulo 1 de 35").waitFor();
+    await check();
     await page.goto(base);
     await page.locator("#drawing svg").waitFor();
     await check();
@@ -65,18 +70,47 @@ try {
     await check();
     await page.goto(base+"de/reference/");
     const tree=page.locator("#apiIndex");
-    const cli=tree.locator('summary[title="moilang.library.cli"]');
-    await cli.waitFor();
-    assert(await tree.evaluate(node=>node.scrollHeight===node.clientHeight && node.clientHeight>innerHeight));
-    await page.locator(".packageTools button").last().click();
-    assert.equal(await tree.locator(".apiType:visible").count(),0);
-    await cli.click();
+    const category=page.locator("#apiCategory");
+    const search=page.locator("#apiSearch");
+    const pager=page.locator(".apiPager").first();
+    await category.waitFor();
+    assert.equal(await tree.locator(".apiType").count(),15);
+    assert(await pager.locator("button").first().isDisabled());
+    const first=await tree.locator("summary").first().getAttribute("title");
+    await pager.locator("button").last().click();
+    assert.notEqual(await tree.locator("summary").first().getAttribute("title"),first);
+    if(width===1366) {
+      const seen=new Set();
+      await pager.locator("button").first().click();
+      for(let i=0;i<100;i++) {
+        const names=await tree.locator("summary").evaluateAll(rows=>rows.map(row=>row.title));
+        for(const name of names) {
+          assert(!seen.has(name),name);
+          seen.add(name);
+        }
+        if(await pager.locator("button").last().isDisabled()) break;
+        await pager.locator("button").last().click();
+      }
+      const {default:types}=await import("../dist/library.js");
+      assert.deepEqual(seen,new Set(types.map(t=>t.module)));
+    }
+    await category.selectOption("files");
+    await search.fill("runtime.files.CheckedFiles");
+    await tree.locator('summary[title="moilang.library.runtime.files.CheckedFiles"]').waitFor();
+    await search.fill("");
+    await category.selectOption("processes");
+    assert(await pager.locator("button").first().isDisabled());
+    await search.fill("cli.Arguments");
     const args=tree.locator('summary[title="moilang.library.cli.Arguments"]');
     await args.click();
     await tree.locator(".typeIntro:visible + pre").waitFor();
     assert.match(await tree.locator(".typeIntro:visible").innerText(),/Last occurrence wins/);
     await check();
-    await page.locator("#apiSearch").fill("no-such-package-xyz");
+    await category.selectOption("collections");
+    assert.equal(await tree.locator(".apiType").count(),0);
+    assert(await pager.isHidden());
+    await category.selectOption("");
+    await search.fill("no-such-package-xyz");
     assert.equal(await tree.locator("summary:visible").count(),0);
     await page.locator("#apiSearch").fill("strict weak ordering");
     const ordering=tree.locator('.apiType:has(> summary[title="moilang.library.algorithms.ordering.Ordering"])');
@@ -95,9 +129,8 @@ try {
       await check();
     }
     await page.locator("#apiSearch").fill("");
-    await args.waitFor();
-    assert.equal(await ordering.isVisible(),false);
-    await page.locator(".packageTools button").first().click();
+    assert.equal(await tree.locator("summary").first().getAttribute("title"),first);
+    await search.fill("Ordering");
     await ordering.waitFor();
     await page.locator("#apiSearch").fill("queryBatch");
     await page.locator("#apiIndex .apiType:visible > summary").filter({hasText:"TransactionExecutor"}).click();

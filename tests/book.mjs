@@ -25,6 +25,10 @@ for (const locale of ["pt-br","en","es","fr","de","ja"]) {
     assert(!/\bRuntime\.|\bvmSocket|\.runtime\.Runtime\b/.test(html),file);
     assert.equal((html.match(/<h1>/g)||[]).length,1,file);
     if(path==="") {
+      const alphabetical=html.match(/<details class="chapterIndex">(.+?)<\/details>/)[1];
+      assert.equal(new Set([...alphabetical.matchAll(/href="([^"]+)"/g)].map(m=>m[1])).size,80);
+      assert(html.includes('<a class=catalog href="'+locale+'/reference/#library">'));
+      assert(html.includes('<a class="shortcut" href="'+locale+'/book/39/">'));
       const scenarios=[...html.matchAll(/class="scenario" href="([^"]+)#scenario"/g)];
       assert.equal(scenarios.length,22);
       assert.equal(new Set(scenarios.map(([,url])=>url)).size,11);
@@ -65,3 +69,19 @@ assert.equal(wasm("position").position(3,4),75);
 assert.equal(wasm("progress").progress(2,3),66);
 assert.equal(wasm("progress").progress(1,0),-1);
 console.log("Six editions, 480 chapters, 138 API guides and 1026 exercise presentations and Wasm labs verified");
+
+assert(read("dist/pt-br/index.html").includes('href="pt-br/guide/"'));
+const guide = "dist/pt-br/guide/";
+const pages = readdirSync(guide,{recursive:true}).filter(file=>file.endsWith("index.html"));
+assert(pages.length>=64);
+assert.match(read(guide+"index.html"), /class="path"><li>Programas e variáveis/);
+for (const file of pages) {
+  const html = read(guide+file);
+  for (const [,href] of html.matchAll(/href="([^"]+)"/g)) {
+    const url = new URL(href,"https://docs.test/pt-br/guide/"+file);
+    if (url.origin!=="https://docs.test") continue;
+    const target="dist"+url.pathname+(url.pathname.endsWith("/")?"index.html":"");
+    assert(existsSync(target),file+" → "+href);
+    if (url.hash && target.startsWith(guide)) assert(read(target).includes('id="'+url.hash.slice(1)+'"'),href);
+  }
+}

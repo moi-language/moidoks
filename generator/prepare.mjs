@@ -113,6 +113,15 @@ for (const [col, lang] of locales.entries()) {
       '<pre data-file="Terminal"><code>'+["moil run",file,...args].join(" ")+'</code></pre><samp>'+output+'</samp>';
   }
   lines(build+"groups",groups);
+  const alphabetical=ids.slice().sort((a,b)=>title(a).localeCompare(title(b),lang));
+  put(build+"indexes",'<details class="chapterIndex"><summary>'+u.alphabetical+'</summary>'+
+    alphabetical.map(id=>link(href(id),title(id)+" · "+id)).join("")+"</details>");
+  put(build+"ownership",(lang==="pt-br" ? '<a class="catalog" href="pt-br/guide/">Aprenda Moi · 35 capítulos →</a>' : "")+'<details><summary>'+u.ownership+'</summary>'+
+    ["38","39","40"].map(id=>'<a class="shortcut" href="'+href(id)+'">'+title(id)+'</a>').join("")+'</details>');
+  const sections = {1:u.processes,5:u.files,10:u.network,15:"HTTP / TLS",19:u.queries,21:u.transactions,
+    24:u.objects,29:u.contracts,36:u.foundation,39:u.ownership,43:u.errors,46:u.files,49:u.collections,53:u.numbers,
+    55:u.formats,56:u.v2,57:u.files,60:u.tools,65:u.design,69:u.distribution,75:u.targets,77:"WebAssembly / CI"};
+  lines(build+"sections",groups.map((_,i)=>sections[i] || "-"));
   const select = (id,label,items) => '<select id="'+id+'" aria-label="'+label+'">'+items.map(([key,value])=>'<option value="'+key+'">'+value+'</option>').join("")+'</select>';
   put(build+"header",`<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="reader.css?v=${revision}">
