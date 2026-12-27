@@ -3,9 +3,17 @@ import moilang.library.io.Console
 import moilang.library.net.tls.TlsClient
 
 func main(): int {
+    // Reject invalid input before connecting.
     let client = TlsClient()
-    if client.getWithStatus("http://localhost/").isSuccess() { return 1 }
-    if client.getWithStatus("https://user@localhost/").isSuccess() { return 2 }
+    if client.getWithStatus("http://localhost/").isSuccess() {
+        Console.printline("error: HTTP unexpectedly accepted")
+        return 1
+    }
+    if client.getWithStatus("https://user@localhost/").isSuccess() {
+        Console.printline("error: credentials unexpectedly accepted")
+        return 2
+    }
     Console.printline("2 rejected")
+
     return 0
 }

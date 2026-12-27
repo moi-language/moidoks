@@ -4,7 +4,9 @@ import shop.pricing.Invoice
 import moilang.library.io.Console
 
 func main(): int {
+    // The pricing module computes the total in cents.
     let cents = Invoice.total(250, 3)
     Console.printline(cents)
+
     return 0
 }

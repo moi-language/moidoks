@@ -1,10 +1,16 @@
-package demo
+package rollback
+import moilang.library.io.Console
 
 func main(): int {
+    // Save the replica count before scaling.
     var slots = [8, 3, 5]
     let saved = slots[1]
     slots[1] = 9
-    if saved != 3 { return 1 }
-    if slots[1] != 9 { return 2 }
+    Console.printline("replicas: ${saved} -> ${slots[1]}")
+
+    // Roll back without touching the other services.
+    slots[1] = saved
+    Console.printline("rollback: ${slots[1]}")
+
     return 0
 }

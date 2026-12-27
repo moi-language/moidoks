@@ -1,17 +1,27 @@
 package example
-import moilang.library.io.Console
 import moilang.library.flow.FlowPartitions
+import moilang.library.io.Console
+import moilang.library.runtime.process.ProcessArguments
 
 func main(): int {
-    let jobs = 10
-    var remaining = FlowPartitions.count(jobs, 3, false)
+    // Use the order IDs supplied on the command line.
+    let orders = ProcessArguments.all()
+    let size = orders.len()
+    let batches = FlowPartitions.count(size, 3, false)
+    Console.printline("batches = ${batches}")
+
     var start = 0
-    while remaining > 0 {
-        let end = FlowPartitions.end(jobs, start, remaining)
-        Console.printline(end - start)
-        start = end
-        remaining = remaining - 1
+    for batch in batches {
+        let end = FlowPartitions.end(size, start, batches - batch)
+        var line = ""
+
+        // Advance without revisiting a packed order.
+        while start < end {
+            line = line + " " + orders[start]
+            start = start + 1
+        }
+        Console.printline("#${batch}:${line}")
     }
-    if start != jobs { return 1 }
+
     return 0
 }

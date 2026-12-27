@@ -1,29 +1,43 @@
 package lesson
 import moilang.library.io.Console
+import moilang.library.core.Error
 import moilang.library.runtime.files.Files
 import moilang.library.runtime.process.ProcessArguments
 
 func lines(data: int[]): int {
     var i = 0
     var count = 0
+
+    // Count each line break exactly once.
     while i < data.len() {
         if data[i] == 10 { count = count + 1 }
         i = i + 1
     }
+
+    // Include the last line even without a final newline.
     if i > 0 && data[i - 1] != 10 { count = count + 1 }
     return count
 }
 
-func main(): int {
-    if lines(textBytes("a\n")) != 1 { return 1 }
-    if lines(textBytes("a\r\nb")) != 2 { return 2 }
-    if lines(textBytes("")) != 0 { return 3 }
-    let args = ProcessArguments.all()
-    if args.len() == 0 { return 0 }
-    if args.len() != 1 || !Files.exists(args[0]) {
-        Console.printline("usage: C57 <file>")
+class InputError : Error {
+    public method code(): int {
         return 4
     }
+
+    public method message(): string {
+        return "usage: C57 <file>"
+    }
+}
+
+func main(): int {
+    // Validate the path before loading the file.
+    let args = ProcessArguments.all()
+    if args.len() != 1 || !Files.exists(args[0]) {
+        let reason = InputError()
+        Console.printline("error: " + reason.message())
+        return reason.code()
+    }
     Console.printline(lines(Files.readBytes(args[0])))
+
     return 0
 }

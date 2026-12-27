@@ -1,0 +1,30 @@
+package inspector
+import moilang.library.text.Strings
+import moilang.library.runtime.files.CheckedFiles
+import moilang.library.io.Console
+
+func main(): int {
+    let files = CheckedFiles()
+    var empty: string[] = []
+
+    // Read this source file as a list of lines.
+    let source = files.readLines("C05.moi")
+    if source.ifError(e -> Console.printline(e.message())) {
+        return 2
+    }
+    let lines = source.valueOr(empty)
+    if lines.len() == 0 {
+        Console.printline("error: no source lines to inspect")
+        return 1
+    }
+    Console.printline(lines[0])
+
+    // List imports declared at the start of a line.
+    for i in lines.len() {
+        if Strings.startsWith(lines[i], "import ") {
+            Console.printline(lines[i])
+        }
+    }
+
+    return 0
+}

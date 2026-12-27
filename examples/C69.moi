@@ -1,13 +1,21 @@
-package lesson
+package checkout
+import moilang.library.io.Console
 
 public func discount(price: int, percent: int): int {
+    // Validate the percentage before computing the discount.
     if price < 0 || percent < 0 || percent > 100 { return -1 }
     return price - (price * percent / 100)
 }
 
 func main(): int {
-    if discount(200, 15) != 170 { return 1 }
-    if discount(100, 0) != 100 { return 2 }
-    if discount(25, 101) != -1 { return 3 }
+    // Sum items in cents before applying the coupon.
+    let prices = [200, 350, 100]
+    var subtotal = 0
+    for i in prices.len() { subtotal = subtotal + prices[i] }
+    let due = discount(subtotal, 15)
+    Console.printline("subtotal: ${subtotal} cents")
+    Console.printline("coupon: -${subtotal - due} cents")
+    Console.printline("due: ${due} cents")
+
     return 0
 }

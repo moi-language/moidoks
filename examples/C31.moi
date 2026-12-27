@@ -1,21 +1,37 @@
-package demo
+package garden
+import moilang.library.io.Console
 
 class Motor {
     private var watts: int
+
     public constructor(watts: int) { this.watts = watts }
+
     public method power(): int { return watts }
 }
 
 class Pump {
     private var motor: Motor
+
     public constructor(part: Motor) { motor = part }
+
     public method energy(hours: int): int {
         return this.motor.power() * hours
     }
 }
 
 func main(): int {
+    // Estimate the energy reserve for irrigation.
     let pump = Pump(Motor(60))
-    if pump.energy(3) != 180 { return 1 }
+    let irrigation = [3, 2, 1]
+    var total = 0
+
+    // Accumulate daily energy in watt-hours.
+    for day in irrigation.len() {
+        let used = pump.energy(irrigation[day])
+        Console.printline("day ${day + 1}: ${used} Wh")
+        total = total + used
+    }
+    Console.printline("battery: ${total} Wh")
+
     return 0
 }

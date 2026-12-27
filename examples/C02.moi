@@ -1,0 +1,22 @@
+package launcher
+import moilang.library.runtime.process.ProcessError
+import moilang.library.runtime.process.CheckedProcess
+import moilang.library.io.Console
+
+func main(): int {
+    let process = CheckedProcess()
+    var args: string[] = []
+
+    // Try a relative path without starting a process.
+    let result = process.capture("relative", args, "")
+    if result.isSuccess() {
+        Console.printline("error: relative executable unexpectedly accepted")
+        return 1
+    }
+
+    // Log the rejection without exposing arguments.
+    let error = result.errorOr(ProcessError(0))
+    Console.printline("launch blocked: " + error.message())
+
+    return 0
+}

@@ -3,8 +3,13 @@ import moilang.library.io.Console
 import moilang.library.runtime.process.ProcessArguments
 
 func main(): int {
+    // Require the report name after the option.
     let args = ProcessArguments.all()
-    if args.len() != 2 || args[0] != "--report" { return 1 }
+    if args.len() != 2 || args[0] != "--report" {
+        Console.printline("error: usage: --report filename")
+        return 1
+    }
     Console.printline(args[1])
+
     return 0
 }

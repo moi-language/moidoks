@@ -1,0 +1,20 @@
+package startup
+import moilang.library.database.DriverRegistry
+import moilang.library.database.DatabaseError
+import moilang.library.io.Console
+
+func main(): int {
+    // Try opening a connection before driver registration.
+    let registry = DriverRegistry()
+    let result = registry.open("unknown", "")
+    if result.isSuccess() {
+        Console.printline("error: unknown database driver unexpectedly accepted")
+        return 1
+    }
+
+    // Keep the operation, code and cause for diagnosis.
+    let error = result.errorOr(DatabaseError("", 0, ""))
+    Console.printline("${error.operation} [${error.code()}] ${error.message()}")
+
+    return 0
+}

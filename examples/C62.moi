@@ -1,14 +1,20 @@
-package lesson
+package quiz
+import moilang.library.io.Console
 
-func branch(score: int): int {
-    if score < 0 { return 1 }
-    if score < 50 { return 2 }
-    return 3
+func branch(score: int): string {
+    // Distinguish an invalid score from a valid attempt.
+    if score < 0 { return "invalid" }
+    if score < 50 { return "retry" }
+    return "pass"
 }
 
 func main(): int {
-    if branch(-1) != 1 { return 1 }
-    if branch(49) != 2 { return 2 }
-    if branch(50) != 3 { return 3 }
+    // Test both sides of each boundary.
+    let scores = [-1, 0, 49, 50]
+    for i in scores.len() {
+        let route = branch(scores[i])
+        Console.printline("${scores[i]} -> ${route}")
+    }
+
     return 0
 }

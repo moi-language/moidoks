@@ -1,15 +1,28 @@
-package lesson
+package palette
+import moilang.library.io.Console
 import moilang.library.binary.HexDigit
 
 func hexByte(value: int): string {
     if value < 0 || value > 255 { return "" }
+
+    // Convert each half-byte to one hexadecimal digit.
     let digit = HexDigit()
     return bytesText([digit.encode(value / 16), digit.encode(value % 16)])
 }
 
 func main(): int {
-    if hexByte(7) != "07" { return 1 }
-    if hexByte(171) != "ab" { return 2 }
-    if hexByte(256) != "" { return 3 }
+    // Combine red, green and blue in CSS order.
+    let colors = [7, 171, 255]
+    var css = "#"
+    for i in colors.len() {
+        let pair = hexByte(colors[i])
+        if pair == "" {
+            Console.printline("error: RGB component outside 0..255")
+            return 1
+        }
+        css = css + pair
+    }
+    Console.printline("color: " + css)
+
     return 0
 }

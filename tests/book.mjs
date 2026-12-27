@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 
 const read = file => readFileSync(file,"utf8");
 const {default:types}=await import("../dist/library.js");
+assert(!types.some(t=>t.module.includes(".simulation.")));
+const runs=JSON.parse(read("examples/runs.json"));
 const ordering=types.find(t=>t.module.endsWith(".ordering.Ordering"));
 assert.match(ordering.doc,/Strict weak ordering/);
 assert(ordering.members.every(m=>m.doc || m.note));
@@ -46,12 +48,38 @@ for (const locale of ["pt-br","en","es","fr","de","ja"]) {
       const legacy=read("dist/"+locale+"/livro/"+id+"/index.html");
       assert(legacy.includes("../../book/"+id+"/") && legacy.includes("location.hash"),file);
       assert(!/href="[^"]*\/(livro|referencia|pacotes)\//.test(html),file);
+      assert(html.includes("<ol class=steps>"),file);
+      assert(html.includes('class="predict"') && html.includes('id="project-task"'),file);
+      if(runs[id] && !["75","77","78","80"].includes(id)) assert(html.includes('id="experiment"'),file);
+      assert(!html.includes("{ return 1 }"), file+" unexplained exit");
+      if(id==="43") {
+        assert(html.includes("Result&lt;int, CapacityError&gt;") && html.includes("[41] no nodes available"), file);
+      }
+      if(id==="32") assert(html.includes("#7 Ana / 101"), file);
+      if(id==="35") {
+        assert(html.includes("handover: 1 open") && html.includes("handover: 0 open"),file);
+        const comment={"pt-br":"Abra dois chamados",en:"Open two tickets",es:"Abre dos incidencias",fr:"Ouvrez deux tickets",de:"Öffne zwei Tickets",ja:"同じボードに2件"};
+        assert(html.includes("// "+comment[locale]),file);
+      }
+      assert((html.match(/<pre data-file=/g)||[]).length>=2,file);
+      assert(!/class (ShortWriter|Tick|Fixed) |func (release|fetchStatus|permission|submit|compatible)\(/.test(html),file);
       if(Number(id)<=23) {
+        const [module,method]=read("book/"+id+".txt").split("\n")[0].split(" ");
+        const {args=[],lines}=runs[id];
+        assert(html.includes("moil run C"+id+".moi"+args.map(a=>" "+a).join("")),file);
+        assert(html.includes("<samp>"+lines.join("&#10;").replaceAll(">","&gt;")+"</samp>"),file);
+        assert(html.includes("."+method+"(") && html.includes(module.replaceAll("/",".")),file);
         assert(html.includes('id="api"') && html.includes('id="source"') && html.includes('id="integration"'),file);
         assert(!html.includes('class=challenge'),file);
         continue;
       }
       assert.equal((html.match(/class=challenge/g)||[]).length,3,file);
+      if(["64","70","71","72","73","74","75","76","79"].includes(id)){
+        if(id==="79") for(const value of ["gh run view 52095519071","contributions.yml","moil build Catalog.moi --wasm","node test.mjs"])
+          assert(html.includes(value),file+" "+value);
+        if(Number(id)>=70 && Number(id)<=74) assert(html.includes("localPkg publish")&&html.includes('MOIL_REGISTRY='),file);
+        continue;
+      }
       assert.equal((html.match(/class=pair/g)||[]).length,2,file);
       assert(html.includes("<ol class=steps>") && html.includes('class="terms"'),file);
       if(id==="34") {

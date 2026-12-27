@@ -1,16 +1,42 @@
-package demo
+package backlog
+import moilang.library.io.Console
 
 interface Meter {
     method read(): int
 }
 
-class Fixed : Meter {
-    public method read(): int { return 8 }
+class Peak : Meter {
+    private var values: int[]
+
+    public constructor(samples: int[]) { values = samples }
+
+    public method read(): int {
+        // Keep the largest observed queue size.
+        var peak = 0
+        for i in values.len() {
+            if values[i] > peak { peak = values[i] }
+        }
+        return peak
+    }
 }
 
 func high(sensor: Meter): bool { return sensor.read() > 7 }
 
+func report(zone: string, sensor: Meter): void {
+    // Recommend another worker only above the threshold.
+    if high(sensor) {
+        Console.printline("${zone}: add a worker")
+    } else {
+        Console.printline("${zone}: normal")
+    }
+}
+
 func main(): int {
-    if !high(Fixed()) { return 1 }
+    // Compare an overloaded queue with one at the limit.
+    let api = Peak([3, 8, 5])
+    let mail = Peak([3, 7, 5])
+    report("api", api)
+    report("mail", mail)
+
     return 0
 }

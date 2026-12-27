@@ -1,13 +1,21 @@
-package demo
+package folders
+import moilang.library.io.Console
 
 class Entry {
     public var parentId: int
 }
 
 func main(): int {
+    // Use -1 to mark a root with no parent.
     let root = Entry(-1)
     let leaf = Entry(0)
-    if leaf.parentId != 0 { return 1 }
-    if root.parentId != -1 { return 2 }
+    let names = ["photos", "summer"]
+
+    // Validate the index before rebuilding the path.
+    if leaf.parentId >= 0 && leaf.parentId < names.len() {
+        Console.printline(names[leaf.parentId] + "/" + names[1])
+    }
+    if root.parentId == -1 { Console.printline("top level") }
+
     return 0
 }

@@ -2,18 +2,19 @@ package lesson
 import moilang.library.flow.Flow
 import moilang.library.io.Console
 
-func report(value: int): void {
-    Console.printline(value)
-}
-
-func schedule(size: int, workers: int): int {
-    let stream = Flow.from([7, 9]).limit(size)
-    return stream.parallelForEach(workers, report)
+// Each call emits one label without mutating shared state.
+func printLabel(order: int): void {
+    Console.printline("PKG-${order}")
 }
 
 func main(): int {
-    if schedule(1, 1) != 1 { return 1 }
-    if schedule(2, 2) != 2 { return 2 }
-    if schedule(2, 0) != 0 { return 3 }
+    // Give ten orders distinct IDs to spot missing or duplicate labels.
+    let orders = [101, 102, 103, 104, 105, 106, 107, 108, 109, 110]
+    let queue = Flow.from(orders)
+
+    // The result counts scheduled tasks, not completed labels.
+    let tasks = queue.parallelForEach(3, printLabel)
+    Console.printline("tasks = ${tasks}")
+
     return 0
 }

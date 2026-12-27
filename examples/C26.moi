@@ -1,15 +1,25 @@
-package demo
+package cache
+import moilang.library.io.Console
 
 class Timer {
     private var seconds: int
+
     public constructor(minutes: int) {
         this.seconds = minutes * 60
     }
+
     public method read(): int { return this.seconds }
 }
 
 func main(): int {
-    let tea = Timer(3)
-    if tea.read() != 180 { return 1 }
+    // Configure cache lifetime in minutes.
+    let ttl = Timer(3)
+    let elapsed = 45
+
+    // Subtract elapsed seconds before formatting.
+    let remaining = ttl.read() - elapsed
+    Console.printline("cache TTL: ${ttl.read()} s")
+    Console.printline("remaining: ${remaining / 60} min ${remaining % 60} s")
+
     return 0
 }

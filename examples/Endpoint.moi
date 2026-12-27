@@ -3,9 +3,17 @@ import moilang.library.io.Console
 import moilang.library.net.address.Port
 
 func main(): int {
+    // Validate the port before building the address.
     let port = Port()
-    if port.initialize(65536) { return 1 }
-    if !port.initialize(443) || !port.isValid() { return 2 }
+    if port.initialize(65536) {
+        Console.printline("error: out-of-range port accepted")
+        return 1
+    }
+    if !port.initialize(443) || !port.isValid() {
+        Console.printline("error: HTTPS port rejected")
+        return 2
+    }
     Console.printline(port.value())
+
     return 0
 }

@@ -68,6 +68,11 @@ try {
     await page.waitForURL(base+"fr/book/14/#source");
     await page.locator("#api").waitFor();
     await check();
+    for (const id of ["09","30","35","58","59","70","79"]) {
+      await page.goto(base+"pt-br/book/"+id+"/");
+      await page.locator("pre[data-file=Terminal]").first().waitFor();
+      await check();
+    }
     await page.goto(base+"de/reference/");
     const tree=page.locator("#apiIndex");
     const category=page.locator("#apiCategory");

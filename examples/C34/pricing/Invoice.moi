@@ -2,6 +2,7 @@ package shop.pricing
 
 public class Invoice {
     public static method total(unitCents: int, quantity: int): int {
+        // Keep prices in integer cents until display.
         return unitCents * quantity
     }
 }

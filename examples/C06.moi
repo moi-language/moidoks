@@ -1,0 +1,23 @@
+package uploads
+import moilang.library.runtime.files.CheckedFiles
+import moilang.library.runtime.files.FileError
+import moilang.library.runtime.files.FileErrorKind
+import moilang.library.io.Console
+
+func main(): int {
+    // Reproduce a submission with no file selected.
+    let result = CheckedFiles().readText("")
+    if result.isSuccess() {
+        Console.printline("error: expected an invalid path, but the file opened")
+        return 1
+    }
+
+    // Separate the user prompt from the logged code.
+    let error = result.errorOr(FileError("", 0, 0))
+    if error.reason() == FileErrorKind.InvalidPath {
+        Console.printline("choose a file again")
+    }
+    Console.printline("log: ${error.code()} ${error.message()}")
+
+    return 0
+}

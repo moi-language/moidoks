@@ -1,20 +1,34 @@
-package demo
+package cart
+import moilang.library.io.Console
 
 class Basket {
     private var count: int
+
     public constructor() { count = 0 }
+
     public method add(units: int): bool {
+        // Ignore invalid quantities without changing the cart.
         if units < 1 { return false }
         count = count + units
         return true
     }
+
     public method size(): int { return count }
 }
 
 func main(): int {
-    let fruit = Basket()
-    if !fruit.add(3) { return 1 }
-    if fruit.add(0) { return 2 }
-    if fruit.size() != 3 { return 3 }
+    let cart = Basket()
+
+    // Process the quantities in one batch.
+    let deliveries = [3, 0, -1]
+    for i in deliveries.len() {
+        if !cart.add(deliveries[i]) {
+            Console.printline("rejected: ${deliveries[i]}")
+        }
+    }
+
+    // Report only accepted licenses.
+    Console.printline("licenses: ${cart.size()}")
+
     return 0
 }

@@ -1,13 +1,38 @@
-package lesson
+package greenhouse
+import moilang.library.io.Console
+import moilang.library.core.Error
 
 public func rectangle(width: int, height: int): int {
     if width < 0 || height < 0 { return -1 }
     return width * height
 }
 
+class DimensionError : Error {
+    public method code(): int {
+        return 2
+    }
+
+    public method message(): string {
+        return "negative greenhouse dimension"
+    }
+}
+
 func main(): int {
-    if rectangle(7, 6) != 42 { return 1 }
-    if rectangle(0, 8) != 0 { return 2 }
-    if rectangle(-1, 9) != -1 { return 3 }
+    // Each greenhouse spot holds one seedling.
+    let beds = rectangle(7, 6)
+    let seedlings = 41
+    if beds < 0 {
+        let reason = DimensionError()
+        Console.printline("error: " + reason.message())
+        return reason.code()
+    }
+
+    // Report how many seedlings exceed available space.
+    if seedlings > beds {
+        Console.printline("overflow: ${seedlings - beds}")
+        return 1
+    }
+    Console.printline("free planting spots: ${beds - seedlings}")
+
     return 0
 }

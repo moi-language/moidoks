@@ -1,38 +1,63 @@
-package demo
+package helpdesk
+import moilang.library.io.Console
 
 class Board {
-    private var done: bool[]
-    public constructor() { done = [] }
-    public method add(): int {
+    private var titles: string[] = []
+    private var done: bool[] = []
+
+    public constructor() {}
+
+    public method add(title: string): int {
+        // The same index links a ticket title to its status.
+        titles.push(title)
         done.push(false)
         return done.len() - 1
     }
+
     public method finish(id: int): bool {
+        // Validate the ID before indexing the status list.
         if id < 0 || id >= done.len() { return false }
         if done[id] { return false }
+
+        // Only the first close produces a record.
         done[id] = true
+        Console.printline("closed #${id}: ${titles[id]}")
         return true
     }
+
     public method pending(): int {
-        var i = 0
         var total = 0
-        while i < done.len() {
+        for i in done.len() {
             if !done[i] { total = total + 1 }
-            i = i + 1
         }
         return total
+    }
+
+    public method listOpen(): void {
+        for i in done.len() {
+            if !done[i] {
+                Console.printline("open #${i}: ${titles[i]}")
+            }
+        }
     }
 }
 
 func main(): int {
+    // Open two tickets on one support board.
     let board = Board()
-    let first = board.add()
-    let second = board.add()
-    if board.pending() != 2 { return 1 }
-    if !board.finish(first) { return 2 }
-    if board.finish(first) || board.finish(-1) { return 3 }
-    if board.pending() != 1 { return 4 }
-    if !board.finish(second) { return 5 }
-    if board.pending() != 0 { return 6 }
+    let first = board.add("VPN")
+    let second = board.add("DNS")
+
+    // Retry the VPN closure to exercise duplicate delivery.
+    board.finish(first)
+    if !board.finish(first) {
+        Console.printline("duplicate #${first} ignored")
+    }
+
+    // Hand off only open tickets to the next shift.
+    board.listOpen()
+    let remaining = board.pending()
+    Console.printline("handover: ${remaining} open")
+
     return 0
 }

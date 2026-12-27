@@ -1,20 +1,26 @@
-package lesson
+package sources
+import moilang.library.runtime.process.ProcessArguments
 import moilang.library.text.Strings
 import moilang.library.runtime.files.Files
 import moilang.library.io.Console
 
 func localSource(name: string): bool {
+    // Reject names with directory separators.
     if Strings.contains(name, "/") || Strings.contains(name, "\\") { return false }
     return Strings.endsWith(name, ".moi")
 }
 
 func main(): int {
-    if localSource("Main.moi") != true { return 1 }
-    if localSource("log.txt") != false { return 2 }
-    if localSource("../A.moi") != false { return 3 }
-    if Files.exists("Main.moi") {
-        let size = Files.readBytes("Main.moi").len()
-        Console.printline(size)
+    // Check only local files ending in .moi.
+    let files = ProcessArguments.all()
+    for i in files.len() {
+        let name = files[i]
+        if localSource(name) && Files.exists(name) {
+            if Files.readBytes(name).len() > 0 { Console.printline("${name}: nonempty") }
+        } else {
+            Console.printline("skip: ${name}")
+        }
     }
+
     return 0
 }

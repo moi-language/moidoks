@@ -1,0 +1,22 @@
+package routes
+import moilang.library.net.address.Ipv4Address
+import moilang.library.io.Console
+
+func main(): int {
+    // Vary the first octet and keep the others fixed.
+    let prefixes = [256, 127, 192]
+    for i in prefixes.len() {
+        let ip = Ipv4Address()
+
+        // Reject invalid input before checking the 127 network.
+        if !ip.initialize(prefixes[i], 0, 0, 1) {
+            Console.printline("invalid: ${prefixes[i]}")
+        } else if ip.octet(0, -1) == 127 {
+            Console.printline("loopback")
+        } else {
+            Console.printline("not loopback")
+        }
+    }
+
+    return 0
+}

@@ -1,6 +1,7 @@
 package lesson
 
 public func position(value: int, limit: int): int {
+    // Guard division and clamp the progress bar to the visible range.
     if limit <= 0 { return -1 }
     if value < 0 { return 0 }
     if value > limit { return 100 }
@@ -8,8 +9,14 @@ public func position(value: int, limit: int): int {
 }
 
 func main(): int {
-    if position(3, 4) != 75 { return 1 }
-    if position(8, 4) != 100 { return 2 }
-    if position(1, 0) != -1 { return 3 }
+    // Compute progress after uploading three of four files.
+    let uploaded = 3
+    let files = 4
+    let percent = position(uploaded, files)
+    if percent < 0 {
+        let invalidUploadTotalError = 1
+        return invalidUploadTotalError
+    }
+
     return 0
 }

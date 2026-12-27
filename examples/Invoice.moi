@@ -1,15 +1,32 @@
-package example
+package billing
+import moilang.library.core.Error
+import moilang.library.core.Result
+import moilang.library.core.Success
+import moilang.library.core.Failure
 import moilang.library.io.Console
 
-func payable(cents: int, discount: int): int {
-    if cents < 0 || discount < 0 || discount > cents { return -1 }
-    return cents - discount
+class DiscountError : Error {
+    public method code(): int { return 21 }
+    public method message(): string { return "discount outside invoice total" }
+}
+
+func payable(cents: int, discount: int): Result<int, DiscountError> {
+    if discount < 0 || discount > cents { return Failure(DiscountError()) }
+    return Success(cents - discount)
 }
 
 func main(): int {
-    if payable(1200, 200) != 1000 { return 1 }
-    if payable(1200, 1200) != 0 { return 2 }
-    if payable(1200, 1201) != -1 { return 3 }
-    Console.printline(payable(1200, 200))
+    // Print the net amount in cents.
+    let discounts = [200, 1200, 1201]
+    for i in discounts.len() {
+        let net = payable(1200, discounts[i])
+        if net.isSuccess() {
+            Console.printline("due: ${net.valueOr(0)}")
+        } else {
+            let reason = net.errorOr(DiscountError())
+            Console.printline("[${reason.code()}] " + reason.message())
+        }
+    }
+
     return 0
 }

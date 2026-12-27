@@ -1,6 +1,9 @@
-package demo
+package ports
+import moilang.library.runtime.process.ProcessArguments
+import moilang.library.io.Console
 
 func validPort(text: string): bool {
+    // Read digits without accepting signs or spaces.
     let bytes = textBytes(text)
     if bytes.len() == 0 || bytes.len() > 5 { return false }
     var value = 0
@@ -15,8 +18,15 @@ func validPort(text: string): bool {
 }
 
 func main(): int {
-    if !validPort("443") || !validPort("65535") { return 1 }
-    if validPort("") || validPort("0") { return 2 }
-    if validPort("65536") || validPort("12x") { return 3 }
+    // Validate each port before using the configuration.
+    let ports = ProcessArguments.all()
+    for i in ports.len() {
+        if validPort(ports[i]) {
+            Console.printline("listen: ${ports[i]}")
+        } else {
+            Console.printline("invalid port: ${ports[i]}")
+        }
+    }
+
     return 0
 }

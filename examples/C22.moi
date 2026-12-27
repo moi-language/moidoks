@@ -1,0 +1,25 @@
+package cutoff
+import moilang.library.database.SqlValue
+import moilang.library.io.Console
+
+func main(): int {
+    // Represent the final millisecond of the day.
+    let result = SqlValue.time(86399999)
+    if result.ifError(e -> Console.printline(e.message())) {
+        return 2
+    }
+    let last = result.valueOr(SqlValue.nullValue())
+    if last.isNull() {
+        Console.printline("error: invalid time of day")
+        return 1
+    }
+    let tick = last.asTime().valueOr(-1)
+    Console.printline("last tick: ${tick}")
+
+    // The next tick requires a new date.
+    if !SqlValue.time(tick + 1).isSuccess() {
+        Console.printline("roll over to next day")
+    }
+
+    return 0
+}

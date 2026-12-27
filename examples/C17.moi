@@ -1,0 +1,21 @@
+package downloads
+import moilang.library.net.result.NetworkError
+import moilang.library.net.http.HttpClient
+import moilang.library.io.Console
+
+func main(): int {
+    let client = HttpClient()
+
+    // Check that plain HTTP is rejected.
+    let result = client.get("http://localhost/")
+    if result.isSuccess() {
+        Console.printline("error: insecure transport unexpectedly accepted")
+        return 1
+    }
+
+    // With no HTTP response, inspect the client error.
+    let reason = result.errorOr(NetworkError(0, ""))
+    Console.printline("blocked: " + reason.message())
+
+    return 0
+}

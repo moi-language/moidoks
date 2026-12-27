@@ -1,0 +1,19 @@
+package incident
+import moilang.library.database.DatabaseError
+import moilang.library.database.DriverRegistry
+import moilang.library.io.Console
+
+func main(): int {
+    // Preserve the original driver lookup failure.
+    let result = DriverRegistry().open("unknown", "")
+    let error = result.errorOr(DatabaseError("", 0, ""))
+
+    // Append code 9 to a copy of the error.
+    let detail = error.withCleanup(9)
+    Console.printline("primary: ${error.code()}, original details: ${error.cleanupCount()}")
+    for i in detail.cleanupCount() {
+        Console.printline("cleanup: ${detail.cleanupCode(i)}")
+    }
+
+    return 0
+}

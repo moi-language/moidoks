@@ -1,0 +1,33 @@
+package prints
+import moilang.library.runtime.process.ProcessArguments
+import moilang.library.io.Console
+import moilang.library.core.Error
+
+class PrintUsageError : Error {
+    public method code(): int {
+        return 64
+    }
+
+    public method message(): string {
+        return "missing document. Usage: C01 document [destinations...]"
+    }
+}
+
+func main(): int {
+    // The first argument identifies the document.
+    if ProcessArguments.count() == 0 {
+        let reason = PrintUsageError()
+        Console.printline("error: " + reason.message())
+        return reason.code()
+    }
+    let job = ProcessArguments.at(0)
+    let copies = ProcessArguments.count() - 1
+    Console.printline("print: ${job}, destinations: ${copies}")
+
+    // Route one copy to each destination.
+    for i in copies {
+        Console.printline("-> " + ProcessArguments.at(i + 1))
+    }
+
+    return 0
+}

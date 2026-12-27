@@ -1,7 +1,9 @@
-package lesson
+package audit
+import moilang.library.io.Console
 import moilang.library.net.http.HttpStatus
 
 func classify(code: int): string {
+    // Validate the code before reading its category.
     let status = HttpStatus()
     if !status.initialize(code, "") { return "invalid" }
     if status.isSuccessful() { return "ok" }
@@ -10,8 +12,11 @@ func classify(code: int): string {
 }
 
 func main(): int {
-    if classify(204) != "ok" { return 1 }
-    if classify(301) != "redirect" { return 2 }
-    if classify(600) != "invalid" { return 3 }
+    // Classify a sample of the HTTP log.
+    let codes = [204, 301, 503, 600]
+    for i in codes.len() {
+        Console.printline("${codes[i]} -> ${classify(codes[i])}")
+    }
+
     return 0
 }

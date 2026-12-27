@@ -1,13 +1,20 @@
 package lesson
 
 public func progress(done: int, count: int): int {
+    // Reject empty totals and impossible counts.
     if count <= 0 || done < 0 || done > count { return -1 }
     return done * 100 / count
 }
 
 func main(): int {
-    if progress(2, 3) != 66 { return 1 }
-    if progress(6, 6) != 100 { return 2 }
-    if progress(2, 0) != -1 { return 3 }
+    // Use the same rule in the terminal and browser.
+    let done = 2
+    let chapters = 3
+    let percent = progress(done, chapters)
+    if percent < 0 {
+        let invalidProgressError = 1
+        return invalidProgressError
+    }
+
     return 0
 }
