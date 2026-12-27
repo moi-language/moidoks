@@ -64,11 +64,17 @@ const runs=JSON.parse(read("examples/runs.json"));
 runs["57"].lines=[String(read("examples/C57.moi").split("\n").length)];
 function runLesson(id) {
   const file="C"+id+".moi";
-  const {args=[],lines,unordered}=runs[id];
-  const output=run(file,args,"examples");
+  const {args=[],unordered,linuxX64}=runs[id];
+  const target = process.platform==="linux" && process.arch==="x64" && linuxX64 ? linuxX64 : runs[id];
+  const {lines,status=0}=target;
+  const result=spawnSync("moil",["run",file,...args],{cwd:"examples",encoding:"utf8",timeout:60000});
+  if(result.error) throw result.error;
+  assert.equal(result.status,status,file+" "+result.stdout+result.stderr);
+  assert.equal(result.stderr,"",file);
+  const output=result.stdout.replaceAll("\r","").trim();
   if(unordered) assert.deepEqual(output.split("\n").sort(),lines.toSorted(),file);
   else assert.equal(output,lines.join("\n"),file);
-  return {args,output};
+  return {args,output,platforms:linuxX64 ? runs[id] : null};
 }
 
 const terminalChecks=JSON.parse(read("examples/terminal/checks.json"));
@@ -144,8 +150,11 @@ for (const [col, lang] of locales.entries()) {
       const command=cli ? "moil run "+file+" "+after : "moil run "+file;
       exercise='<h2 id="experiment">'+u.experiment+'</h2><p>'+(cli?u.changeArgs:u.changeCode)+'</p>';
       if(!cli) exercise+='<p><code>'+escape(before)+'</code> →</p><pre data-file="'+file+'"><code>'+escape(after)+'</code></pre>';
+      const linux=variant.linuxX64;
+      const observed=linux ? "macOS arm64\n"+output+"\nexit "+status+"\n\nLinux x86-64\n"+linux.output+"\nexit "+linux.status :
+        output+(output?"\n":"")+"exit "+status;
       exercise+='<pre data-file="Terminal"><code>'+escape(command)+'</code></pre>'+
-        '<details><summary>'+u.observed+'</summary><samp>'+escape(output+(output?"\n":"")+"exit "+status)+'</samp></details>';
+        '<details><summary>'+u.observed+'</summary><samp>'+escape(observed)+'</samp></details>';
     }
     return exercise+'<h2 id="project-task">'+u.create+'</h2><p>'+inline(project)+'</p>';
   }

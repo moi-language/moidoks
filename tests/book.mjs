@@ -65,7 +65,11 @@ for (const locale of ["pt-br","en","es","fr","de","ja"]) {
       assert(!/class (ShortWriter|Tick|Fixed) |func (release|fetchStatus|permission|submit|compatible)\(/.test(html),file);
       if(Number(id)<=23) {
         const [module,method]=read("book/"+id+".txt").split("\n")[0].split(" ");
-        const {args=[],lines}=runs[id];
+        const {args=[],lines,linuxX64}=runs[id];
+        if(linuxX64) {
+          assert(html.includes("Linux x86-64 · exit "+linuxX64.status),file);
+          assert(html.includes("<samp>"+linuxX64.lines.join("&#10;")+"</samp>"),file);
+        }
         assert(html.includes("moil run C"+id+".moi"+args.map(a=>" "+a).join("")),file);
         assert(html.includes("<samp>"+lines.join("&#10;").replaceAll(">","&gt;")+"</samp>"),file);
         assert(html.includes("."+method+"(") && html.includes(module.replaceAll("/",".")),file);

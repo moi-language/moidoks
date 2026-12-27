@@ -40,7 +40,7 @@ export function apiGuide(id,table,example) {
   const file = "C"+id+".moi";
   const code = read("examples/"+file);
   assert(code.includes("."+method+"("),file+" must use "+method);
-  const {output,args}=example;
+  const {output,args,platforms}=example;
   const type = module.split("/").at(-1);
   const path = module+".moi";
   const lines = read(library+"/"+path).split("\n");
@@ -52,17 +52,22 @@ export function apiGuide(id,table,example) {
   const start=focus.number-1;
   const docs=[documentation(lines,owner),focus.doc].filter(Boolean);
   const signature = "import moilang.library."+module.replaceAll("/",".")+"\n\n"+focus.signature;
-  return {id,table,api:{file,type,path,signature,docs,code,start,output,args}};
+  return {id,table,api:{file,type,path,signature,docs,code,start,output,args,platforms}};
 }
 
 export function renderGuide(api,u,escape,link,annotate) {
-  const {file,type,path,signature,docs,code,start,output,args} = api;
+  const {file,type,path,signature,docs,code,start,output,args,platforms} = api;
   const block = (label,text) => '<pre data-file="'+label+'"><code>'+escape(text)+'</code></pre>';
   const commands = "moil check "+file+"\n"+["moil run",file,...args].join(" ");
+  const observation = (name, {lines,status=0}) =>
+    '<p>'+name+' · exit '+status+'</p><samp>'+escape(lines.join("\n"))+'</samp>';
+  const compare = platforms
+    ? u.fileHost + observation("macOS arm64",platforms) + observation("Linux x86-64",platforms.linuxX64)
+    : u.compareExample+'<samp>'+escape(output)+'</samp>';
   return '<h2 id="source">'+u.steps+'</h2><ol class=steps>'+
     '<li>'+u.saveExample+' <code>'+file+'</code>'+block(file,annotate(code))+'</li>'+
     '<li id="integration">'+u.runExample+block("Terminal",commands)+'</li>'+
-    '<li>'+u.compareExample+'<samp>'+escape(output)+'</samp></li></ol>'+
+    '<li>'+compare+'</li></ol>'+
     '<h2 id="api">'+u.ref+' · '+type+'</h2>'+
     docs.map(doc=>'<p class="apiDoc" lang="en">'+escape(doc)+'</p>').join("")+
     block("API",signature)+'<p>'+link(origin+"library/"+path+"#L"+(start+1),type+".moi ↗")+'</p>';
