@@ -19,7 +19,7 @@ revision=$(cat guide.revision)
 if [[ -z "${MOI_GUIDE_ROOT:-}" ]]; then
   export MOI_GUIDE_ROOT="build/guide-$revision/docs/book"
   mkdir -p "build/guide-$revision"
-  curl -fsSL --retry 3 "https://codeload.github.com/moislang/moil/tar.gz/$revision" |
+  curl -fsSL --retry 3 "https://codeload.github.com/moi-language/moil/tar.gz/$revision" |
     tar -xz -C "build/guide-$revision" --strip-components=1 "moil-$revision/docs/book"
 fi
 npm ci --prefix generator --ignore-scripts --no-audit --no-fund

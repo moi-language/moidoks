@@ -1,10 +1,10 @@
 # MoiDoks
 
-[Documentação de Moilang](https://moislang.github.io/moidoks/) e [busca de pacotes](https://moislang.github.io/moidoks/packages/).
+[Documentação de Moilang](https://moi-language.github.io/moidoks/) e [busca de pacotes](https://moi-language.github.io/moidoks/packages/).
 
-Com Bash, Node.js 24 e o SDK contendo `moil` e `mpkg` no PATH, defina `MOIL_LIBRARY_ROOT` com o caminho absoluto de `bootstrap/library` da revisão de [moislang/moil](https://github.com/moislang/moil) em `moil.revision`. Inclua `bootstrap/fixtures/projects` no checkout e execute `bash build.sh` e sirva `dist/` por HTTP. Use um diretório de saída limpo. A CI fixa as revisões de [moil](https://github.com/moislang/moil), [mpkg](https://github.com/moislang/mpkg) e [packaging](https://github.com/moislang/packaging).
+Com Bash, Node.js 24 e o SDK contendo `moil` e `mpkg` no PATH, defina `MOIL_LIBRARY_ROOT` com o caminho absoluto de `bootstrap/library` da revisão de [moi-language/moil](https://github.com/moi-language/moil) em `moil.revision`. Inclua `bootstrap/fixtures/projects` no checkout e execute `bash build.sh` e sirva `dist/` por HTTP. Use um diretório de saída limpo. A CI fixa as revisões de [moil](https://github.com/moi-language/moil), [mpkg](https://github.com/moi-language/mpkg) e [packaging](https://github.com/moi-language/packaging).
 
-O livro tem 80 capítulos, incluindo 23 guias de APIs e 9 práticas de terminal. As edições em português brasileiro, inglês, espanhol, francês, alemão e japonês compartilham fontes e identificadores. Abra [o livro](https://moislang.github.io/moidoks/pt-br/), use a barra para buscar e as setas para mudar de capítulo. Progresso, favoritos, tamanho e tema ficam no navegador.
+O livro tem 80 capítulos, incluindo 23 guias de APIs e 9 práticas de terminal. As edições em português brasileiro, inglês, espanhol, francês, alemão e japonês compartilham fontes e identificadores. Abra [o livro](https://moi-language.github.io/moidoks/pt-br/), use a barra para buscar e as setas para mudar de capítulo. Progresso, favoritos, tamanho e tema ficam no navegador.
 
 ## Estrutura editorial
 
@@ -36,7 +36,7 @@ Em envios à main e execuções manuais, a CI testa o site em quatro larguras co
 
 ### Portuguese study guide
 
-The Portuguese reader links to the [study guide](https://moislang.github.io/moidoks/pt-br/guide/).
+The Portuguese reader links to the [study guide](https://moi-language.github.io/moidoks/pt-br/guide/).
 The build downloads the book from the Moil commit in `guide.revision` and installs
 the locked Markdown renderer with npm. Update this revision independently of
 `moil.revision`, which selects the compiler fixtures and library. To preview local

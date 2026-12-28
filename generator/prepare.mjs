@@ -208,7 +208,7 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
 <label class="packageSearch"><input type="search" id="query" maxlength="128" placeholder="${u.find}" aria-label="${u.find}"></label>
 <p id="status" role="status">${u.loading}</p><div id="results"></div><button id="more" hidden>${u.more}</button><button id="retry" hidden>${u.retry}</button>
 <h2>${u.steps}</h2><ol class=steps><li>${u.find}<pre data-file="Terminal"><code>mpkg search</code></pre></li><li>${link(href("70"),title("70"))}</li><li>${link(href("71"),title("71"))}</li></ol>`);
-  put(build+"82",'<p>'+u.status+'</p>'+[[148,"10"],[149,"46"],[165,"74"],[150,"79"]].map(([issue,id])=>'<p>'+link("https://github.com/moislang/moil/issues/"+issue,"#"+issue+" · "+title(id)+" ↗")+'</p>').join(""));
+  put(build+"82",'<p>'+u.status+'</p>'+[[148,"10"],[149,"46"],[165,"74"],[150,"79"]].map(([issue,id])=>'<p>'+link("https://github.com/moi-language/moil/issues/"+issue,"#"+issue+" · "+title(id)+" ↗")+'</p>').join(""));
   const links = lessons.filter(row=>row.api).map(({id,api})=>'<p>'+link(href(id),title(id))+' · <code>'+api.type+'</code></p>').join("");
   const referenceDemo=lessons.find(row=>row.id==="20");
   put(build+"83",'<h2 id="library">'+u.v5+'</h2><p>'+u.visibility+'</p><p>'+u.tryApi+'</p><label class="packageSearch"><input type="search" id="apiSearch" placeholder="'+u.apiSearch+'" aria-label="'+u.apiSearch+'"></label><p id="apiCount" role="status"></p><div id="apiIndex"></div><h2>'+u.integration+'</h2>'+links+'<h2>'+title(referenceDemo.id)+'</h2>'+renderGuide(referenceDemo.api,u,escape,link,annotate)+'<h2>'+u.ref+'</h2>'+glossary.map(t=>"<p><code>"+t[0]+"</code> · "+t[col+1]+"</p>").join("")+'<p>'+u.note+'</p>'+[["moil check · run · build","76"],["mpkg new · add · search","70"],["class · struct","25"],["interface","29"],["T · T[]","32"],["package · import","34"],["MOISL4012","44"],["moil test","60"],["--wasm","77"]].map(([term,id])=>'<p>'+link(href(id),title(id))+' <code>'+term+'</code></p>').join(""));
@@ -220,7 +220,7 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
       const {commands,packages,area}=terminal;
       const block=(name,text)=>'<pre data-file="'+name+'"><code>'+escape(text)+'</code></pre>';
       let guide='<p class="lead">'+inline(body[1])+'</p><h2 id="example">'+u.steps+'</h2>';
-      if(n===79) guide+='<p>'+link("https://github.com/moislang/moidoks/actions/runs/52095519071","Moi contributions ↗")+'</p>';
+      if(n===79) guide+='<p>'+link("https://github.com/moi-language/moidoks/actions/runs/52095519071","Moi contributions ↗")+'</p>';
       if(area) guide+='<p>'+u.saveExample+' <code>C75.moi</code></p>'+block("C75.moi",annotate(read("examples/C75.moi")));
       if(packages || n===79) guide+='<p>'+u.packageSteps+'</p>';
       guide+='<ol class=steps>'+commands.map((command,i)=>
@@ -235,7 +235,7 @@ ${select("theme",u.theme,[["system",u.auto],["dark",u.dark],["light",u.light]])}
     if (api) {
       dir("dist/"+href(id));
       let guide = '<p class="lead">'+inline(body[1])+'</p>'+renderGuide(api,u,escape,link,annotate)+(demos[id] || "");
-      if(n===4) guide += '<p>'+link("https://github.com/moislang/packaging/blob/main/sdk.md","Moi SDK ↗")+'</p>';
+      if(n===4) guide += '<p>'+link("https://github.com/moi-language/packaging/blob/main/sdk.md","Moi SDK ↗")+'</p>';
       lines(build+n,[id,predict+guide+practice(id)]);
       index.push([id,body[0],body.join(" ")+" "+api.signature+" "+api.code]);
       continue;

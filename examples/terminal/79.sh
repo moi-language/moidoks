@@ -1,8 +1,8 @@
-gh run view 52095519071 -R moislang/moidoks --json headSha,conclusion,jobs --jq '[.headSha,.conclusion,.jobs[].name]'
+gh run view 52095519071 -R moi-language/moidoks --json headSha,conclusion,jobs --jq '[.headSha,.conclusion,.jobs[].name]'
 
 work=$(mktemp -d)
 cd "$work"
-curl -fsSL https://codeload.github.com/moislang/moidoks/tar.gz/50c1f14b2c112967f5ae9262fc2aac4a80848b22 -o docs.tar.gz
+curl -fsSL https://codeload.github.com/moi-language/moidoks/tar.gz/50c1f14b2c112967f5ae9262fc2aac4a80848b22 -o docs.tar.gz
 tar xzf docs.tar.gz --strip-components=1
 cat .github/workflows/contributions.yml
 

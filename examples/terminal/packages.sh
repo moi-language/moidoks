@@ -1,7 +1,7 @@
 set -eu
 work=$(mktemp -d)
 cd "$work"
-curl -fsSL https://codeload.github.com/moislang/mpkg/tar.gz/3d96b0e80feb9a8cac28461c841e298c9d5755c2 -o client.tar.gz
+curl -fsSL https://codeload.github.com/moi-language/mpkg/tar.gz/3d96b0e80feb9a8cac28461c841e298c9d5755c2 -o client.tar.gz
 mkdir client
 tar xzf client.tar.gz --strip-components=1 -C client
 (cd client && moil build Main.moi -o ../mpkg.mlbc)
