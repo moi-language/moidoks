@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: moislang/mpkg
+          repository: moi-language/mpkg
           ref: 3d96b0e80feb9a8cac28461c841e298c9d5755c2
           path: build/mpkg-client
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
           echo "ref=$revision" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: moislang/moil
+          repository: moi-language/moil
           ref: ${{ steps.compiler.outputs.ref }}
           path: build/moil
           sparse-checkout: |
@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          repository: moislang/packaging
+          repository: moi-language/packaging
           ref: d2d5aa99850eed5cf88049de74d1df47976fd6d6
           path: build/packaging
           persist-credentials: false

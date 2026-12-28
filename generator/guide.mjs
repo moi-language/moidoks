@@ -40,7 +40,7 @@ for (const file of files) {
     const target = pages.get(decodeURIComponent(url.pathname));
     if (target) return 'href="'+(path.relative(dir,target)||".")+"/"+url.hash+'"';
     if (url.pathname.startsWith("/docs/book/")) throw Error(file+" → "+href);
-    return 'href="https://github.com/moislang/moil/blob/'+revision+url.pathname+url.hash+'"';
+    return 'href="https://github.com/moi-language/moil/blob/'+revision+url.pathname+url.hash+'"';
   }
   const markdown = explainFailures(file, read(path.join(root,file)));
   const title = markdown.split("\n")[0].slice(2).replaceAll("&","&amp;").replaceAll("<","&lt;");

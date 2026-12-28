@@ -5,7 +5,7 @@ const library = process.env.MOIL_LIBRARY_ROOT;
 assert(library, "Set MOIL_LIBRARY_ROOT to bootstrap/library from the documented revision");
 const revision = read("moil.revision").trim();
 assert.match(revision,/^[a-f0-9]{40}$/);
-const origin = "https://github.com/moislang/moil/blob/"+revision+"/bootstrap/";
+const origin = "https://github.com/moi-language/moil/blob/"+revision+"/bootstrap/";
 
 const typeDocs = JSON.parse(read("generator/type-docs.json"));
 

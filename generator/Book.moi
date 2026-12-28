@@ -111,7 +111,7 @@ func main(): int {
     if nested { toc = toc + "</details>" }
     toc = toc + "</details>"
     let sidebar = "<aside id=topics><h2>" + u[8] + "</h2>" + toc + "<div id=bookmarks></div></aside>"
-    let end = "</article><aside id=outline></aside></main><footer>MoiDoks · Moi + WebAssembly" + link("https://github.com/moislang/moidoks","GitHub ↗") + "</footer></body></html>"
+    let end = "</article><aside id=outline></aside></main><footer>MoiDoks · Moi + WebAssembly" + link("https://github.com/moi-language/moidoks","GitHub ↗") + "</footer></body></html>"
     i = 0
     while i <= 83 {
         var path = ""
